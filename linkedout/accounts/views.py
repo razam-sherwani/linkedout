@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect
-from django.contrib.auth import login, authenticate
+from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -61,3 +61,7 @@ def dashboard_redirect(request):
         return redirect('seeker_dashboard')
     else:
         return redirect('home.index')
+
+def user_logout(request):
+    logout(request)
+    return redirect('home.index')
