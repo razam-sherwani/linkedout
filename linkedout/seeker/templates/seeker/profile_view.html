@@ -1,0 +1,139 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}{{ profile.user.first_name|default:profile.user.username }}'s Profile - LinkedOut{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1>{{ profile.user.first_name|default:profile.user.username }}'s Profile</h1>
+    <div>
+        <a href="{% url 'seeker_profile_edit' %}" class="btn btn-primary">Edit Profile</a>
+        <a href="{% url 'seeker_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+
+{% if profile.headline %}
+    <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+        <h2 style="margin: 0; color: #343a40;">{{ profile.headline }}</h2>
+    </div>
+{% endif %}
+
+{% if profile.skills %}
+    <div class="profile-section">
+        <h3>Skills</h3>
+        <div style="background-color: #e9ecef; padding: 15px; border-radius: 4px;">
+            {{ profile.skills|linebreaks }}
+        </div>
+    </div>
+{% endif %}
+
+{% if profile.education.all %}
+    <div class="profile-section">
+        <h3>Education</h3>
+        {% for education in profile.education.all %}
+            <div class="profile-item">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                        <h4 style="margin: 0 0 5px 0; color: #007bff;">{{ education.degree }}</h4>
+                        <h5 style="margin: 0 0 5px 0; color: #6c757d;">{{ education.institution }}</h5>
+                        {% if education.field_of_study %}
+                            <p style="margin: 0 0 5px 0; font-style: italic;">{{ education.field_of_study }}</p>
+                        {% endif %}
+                    </div>
+                    <div style="text-align: right; color: #6c757d; font-size: 14px;">
+                        {{ education.start_date|date:"M Y" }}
+                        {% if education.end_date %}
+                            - {{ education.end_date|date:"M Y" }}
+                        {% else %}
+                            - Present
+                        {% endif %}
+                    </div>
+                </div>
+                {% if education.description %}
+                    <div style="margin-top: 10px; color: #495057;">
+                        {{ education.description|linebreaks }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% if profile.work_experience.all %}
+    <div class="profile-section">
+        <h3>Work Experience</h3>
+        {% for experience in profile.work_experience.all %}
+            <div class="profile-item">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                        <h4 style="margin: 0 0 5px 0; color: #007bff;">{{ experience.position }}</h4>
+                        <h5 style="margin: 0 0 5px 0; color: #6c757d;">{{ experience.company }}</h5>
+                    </div>
+                    <div style="text-align: right; color: #6c757d; font-size: 14px;">
+                        {{ experience.start_date|date:"M Y" }}
+                        {% if experience.is_current %}
+                            - Present
+                        {% elif experience.end_date %}
+                            - {{ experience.end_date|date:"M Y" }}
+                        {% endif %}
+                    </div>
+                </div>
+                {% if experience.description %}
+                    <div style="margin-top: 10px; color: #495057;">
+                        {{ experience.description|linebreaks }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% if profile.links.all %}
+    <div class="profile-section">
+        <h3>Links</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 15px;">
+            {% for link in profile.links.all %}
+                <div style="background-color: #f8f9fa; padding: 10px 15px; border-radius: 4px; border-left: 3px solid #007bff;">
+                    <strong>{{ link.get_link_type_display }}:</strong>
+                    <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" style="color: #007bff; text-decoration: none;">
+                        {{ link.title|default:link.url }}
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+
+{% if not profile.headline and not profile.skills and not profile.education.all and not profile.work_experience.all and not profile.links.all %}
+    <div style="text-align: center; padding: 40px; background-color: #f8f9fa; border-radius: 8px;">
+        <h3 style="color: #6c757d;">Your profile is empty</h3>
+        <p style="color: #6c757d;">Add your information to let recruiters learn about you!</p>
+        <a href="{% url 'seeker_profile_edit' %}" class="btn btn-primary">Complete Your Profile</a>
+    </div>
+{% endif %}
+
+<style>
+.profile-section {
+    margin-bottom: 30px;
+}
+
+.profile-section h3 {
+    color: #343a40;
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+.profile-item {
+    background-color: white;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 15px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.profile-item:last-child {
+    margin-bottom: 0;
+}
+</style>
+{% endblock %}

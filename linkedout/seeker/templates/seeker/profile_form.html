@@ -1,0 +1,207 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}{{ title }} - LinkedOut{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+<form method="post">
+    {% csrf_token %}
+
+    <h2>Basic Information</h2>
+    <div class="form-group">
+        <label for="{{ form.headline.id_for_label }}">{{ form.headline.label }}</label>
+        {{ form.headline }}
+        {% if form.headline.help_text %}
+            <small class="form-text text-muted">{{ form.headline.help_text }}</small>
+        {% endif %}
+        {% if form.headline.errors %}
+            <div class="text-danger">{{ form.headline.errors }}</div>
+        {% endif %}
+    </div>
+
+    <div class="form-group">
+        <label for="{{ form.skills.id_for_label }}">{{ form.skills.label }}</label>
+        {{ form.skills }}
+        {% if form.skills.help_text %}
+            <small class="form-text text-muted">{{ form.skills.help_text }}</small>
+        {% endif %}
+        {% if form.skills.errors %}
+            <div class="text-danger">{{ form.skills.errors }}</div>
+        {% endif %}
+    </div>
+
+    <h2>Education</h2>
+    {{ education_formset.management_form }}
+    <div id="education-forms">
+        {% for form in education_formset %}
+            <div class="formset-form" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 4px;">
+                {% if form.non_field_errors %}
+                    <div class="text-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div style="display: flex; flex-wrap: wrap; gap: 15px;">
+                    <div style="flex: 1; min-width: 200px;">
+                        <label>{{ form.institution.label }}</label>
+                        {{ form.institution }}
+                    </div>
+                    <div style="flex: 1; min-width: 200px;">
+                        <label>{{ form.degree.label }}</label>
+                        {{ form.degree }}
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-top: 10px;">
+                    <div style="flex: 1; min-width: 200px;">
+                        <label>{{ form.field_of_study.label }}</label>
+                        {{ form.field_of_study }}
+                    </div>
+                    <div style="flex: 0 0 150px;">
+                        <label>{{ form.start_date.label }}</label>
+                        {{ form.start_date }}
+                    </div>
+                    <div style="flex: 0 0 150px;">
+                        <label>{{ form.end_date.label }}</label>
+                        {{ form.end_date }}
+                    </div>
+                </div>
+
+                <div style="margin-top: 10px;">
+                    <label>{{ form.description.label }}</label>
+                    {{ form.description }}
+                </div>
+
+                {% if form.DELETE %}
+                    <div style="margin-top: 10px;">
+                        {{ form.DELETE }} <label for="{{ form.DELETE.id_for_label }}">Delete this education</label>
+                    </div>
+                {% endif %}
+
+                {% for hidden in form.hidden_fields %}
+                    {{ hidden }}
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <h2>Work Experience</h2>
+    {{ experience_formset.management_form }}
+    <div id="experience-forms">
+        {% for form in experience_formset %}
+            <div class="formset-form" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 4px;">
+                {% if form.non_field_errors %}
+                    <div class="text-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div style="display: flex; flex-wrap: wrap; gap: 15px;">
+                    <div style="flex: 1; min-width: 200px;">
+                        <label>{{ form.company.label }}</label>
+                        {{ form.company }}
+                    </div>
+                    <div style="flex: 1; min-width: 200px;">
+                        <label>{{ form.position.label }}</label>
+                        {{ form.position }}
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-top: 10px;">
+                    <div style="flex: 0 0 150px;">
+                        <label>{{ form.start_date.label }}</label>
+                        {{ form.start_date }}
+                    </div>
+                    <div style="flex: 0 0 150px;">
+                        <label>{{ form.end_date.label }}</label>
+                        {{ form.end_date }}
+                    </div>
+                    <div style="flex: 0 0 100px;">
+                        {{ form.is_current }} <label for="{{ form.is_current.id_for_label }}">{{ form.is_current.label }}</label>
+                    </div>
+                </div>
+
+                <div style="margin-top: 10px;">
+                    <label>{{ form.description.label }}</label>
+                    {{ form.description }}
+                </div>
+
+                {% if form.DELETE %}
+                    <div style="margin-top: 10px;">
+                        {{ form.DELETE }} <label for="{{ form.DELETE.id_for_label }}">Delete this experience</label>
+                    </div>
+                {% endif %}
+
+                {% for hidden in form.hidden_fields %}
+                    {{ hidden }}
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <h2>Links</h2>
+    {{ links_formset.management_form }}
+    <div id="links-forms">
+        {% for form in links_formset %}
+            <div class="formset-form" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 4px;">
+                {% if form.non_field_errors %}
+                    <div class="text-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div style="display: flex; flex-wrap: wrap; gap: 15px;">
+                    <div style="flex: 0 0 150px;">
+                        <label>{{ form.link_type.label }}</label>
+                        {{ form.link_type }}
+                    </div>
+                    <div style="flex: 1; min-width: 200px;">
+                        <label>{{ form.url.label }}</label>
+                        {{ form.url }}
+                    </div>
+                    <div style="flex: 1; min-width: 150px;">
+                        <label>{{ form.title.label }}</label>
+                        {{ form.title }}
+                    </div>
+                </div>
+
+                {% if form.DELETE %}
+                    <div style="margin-top: 10px;">
+                        {{ form.DELETE }} <label for="{{ form.DELETE.id_for_label }}">Delete this link</label>
+                    </div>
+                {% endif %}
+
+                {% for hidden in form.hidden_fields %}
+                    {{ hidden }}
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <div style="margin-top: 30px;">
+        <button type="submit" class="btn btn-primary">Save Profile</button>
+        <a href="{% url 'seeker_dashboard' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+<style>
+textarea, select, input[type="text"], input[type="url"], input[type="date"] {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+select {
+    height: 40px;
+}
+
+.text-danger {
+    color: #dc3545;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.form-text {
+    font-size: 12px;
+    color: #6c757d;
+}
+</style>
+{% endblock %}

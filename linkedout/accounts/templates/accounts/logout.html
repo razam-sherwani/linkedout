@@ -1,0 +1,15 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Logged Out - LinkedOut{% endblock %}
+
+{% block content %}
+<div class="text-center">
+    <h1>You have been logged out</h1>
+    <p>Thank you for using LinkedOut!</p>
+
+    <div style="margin-top: 30px;">
+        <a href="{% url 'login' %}" class="btn btn-primary">Sign In Again</a>
+        <a href="{% url 'index' %}" class="btn btn-secondary">Home</a>
+    </div>
+</div>
+{% endblock %}
