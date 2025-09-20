@@ -1,13 +1,16 @@
-# ProjectG17
-CS 2340 project
+# LinkedOut
 
-The project description:
 
-Early-career job seekers often face challenges finding roles that match their skills, interests, and location preferences. At the same time, recruiters struggle to identify and evaluate applicants who are a good fit for their openings, especially when managing large pools of candidates.
+## Getting Started
 
-Your team has been asked to design and build a web application that bridges this gap. The platform should serve as a meeting point between young professionals searching for opportunities and recruiters looking for talent. It should support creating and managing professional profiles, posting and exploring job opportunities, and enabling recruiters to search, track, and engage with applicants.
+1. Install `uv`, a modern pip alternative -- https://docs.astral.sh/uv/getting-started/installation/
+2. Clone the repo
+3. Run `uv sync` to install the dependencies (alternative to `pip install requirements.txt`)
+4. [Activate the virtual environment](https://docs.astral.sh/uv/pip/environments/) every time you begin to develop
 
-Because location plays a key role in employment, the platform should also integrate map- based features to help job seekers visualize opportunities geographically and recruiters understand applicant distribution.
-This project is intended to challenge you to think about multiple perspectives (considering Job seekers, Recruiters, and Administrators) while practicing core software engineering skills such as requirements analysis, system design, team collaboration, and web development.
 
-Current team roles: Razam (Backend developer), Yaseen (Backend dev and Scrum Master), Daira (Frontend dev and Product Owner), Eryn (Full-stack developer), Mumina (Backend developer).
+## Important Notes
+
+- always activate the virtual environment before running comments
+- Don't use `pip install <library>`, instead use `uv add`
+
