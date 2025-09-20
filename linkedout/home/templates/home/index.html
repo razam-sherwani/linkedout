@@ -1,261 +1,203 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LinkedOut - Professional Networking</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+{% extends 'accounts/base.html' %}
 
-        body {
-            font-family: 'Arial', sans-serif;
-            line-height: 1.6;
-            color: #333;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-        }
+{% block title %}LinkedOut - Professional Networking{% endblock %}
 
-        .navbar {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            padding: 1rem 0;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
+{% block content %}
+<style>
+    /* Override base template constraints for full-width responsive design */
+    body {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100%;
+    }
 
-        .nav-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 2rem;
-        }
+    .container {
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        width: 100%;
+    }
+    .home-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 4rem 2rem;
+        margin: 0;
+        width: 100vw;
+        position: relative;
+        left: 50%;
+        right: 50%;
+        margin-left: -50vw;
+        margin-right: -50vw;
+        text-align: center;
+    }
 
-        .logo {
-            font-size: 1.8rem;
-            font-weight: bold;
-            color: #667eea;
-            text-decoration: none;
-        }
+    .hero-title {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        font-weight: 700;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
 
-        .nav-links {
-            display: flex;
-            gap: 1rem;
-        }
+    .hero-subtitle {
+        font-size: 1.3rem;
+        margin-bottom: 2rem;
+        opacity: 0.9;
+    }
 
-        .nav-links a {
-            padding: 0.5rem 1.5rem;
-            text-decoration: none;
-            color: #333;
-            border-radius: 25px;
-            transition: all 0.3s ease;
-            font-weight: 500;
-        }
+    .cta-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
 
-        .nav-links a:hover {
-            background: #667eea;
-            color: white;
-            transform: translateY(-2px);
-        }
+    .cta-btn {
+        padding: 1rem 2rem;
+        border: none;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        min-width: 180px;
+    }
 
-        .btn-primary {
-            background: #667eea;
-            color: white !important;
-        }
+    .cta-btn-primary {
+        background: white;
+        color: #667eea;
+    }
 
-        .btn-primary:hover {
-            background: #5a6fd8;
-        }
+    .cta-btn-primary:hover {
+        background: #f8f9fa;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
 
-        .hero-section {
-            text-align: center;
-            padding: 5rem 2rem;
-            color: white;
-        }
+    .cta-btn-secondary {
+        background: transparent;
+        color: white;
+        border: 2px solid white;
+    }
 
-        .hero-content {
-            max-width: 800px;
-            margin: 0 auto;
-        }
+    .cta-btn-secondary:hover {
+        background: white;
+        color: #667eea;
+        transform: translateY(-3px);
+    }
 
+    .features-section {
+        margin-top: 3rem;
+    }
+
+    .features-title {
+        font-size: 2.5rem;
+        margin-bottom: 2rem;
+        text-align: center;
+        color: #333;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .feature-card {
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+        text-align: center;
+        background: #f8f9fa;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .feature-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .feature-title {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        color: #333;
+    }
+
+    .feature-description {
+        color: #666;
+        line-height: 1.6;
+    }
+
+    .welcome-message {
+        background: #e8f4fd;
+        border: 1px solid #bee5eb;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    @media (max-width: 768px) {
         .hero-title {
-            font-size: 3.5rem;
-            margin-bottom: 1rem;
-            font-weight: 700;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-        }
-
-        .hero-subtitle {
-            font-size: 1.3rem;
-            margin-bottom: 2rem;
-            opacity: 0.9;
+            font-size: 2.5rem;
         }
 
         .cta-buttons {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-top: 2rem;
+            flex-direction: column;
+            align-items: center;
         }
+    }
+</style>
 
-        .cta-btn {
-            padding: 1rem 2rem;
-            border: none;
-            border-radius: 50px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            min-width: 200px;
-        }
-
-        .cta-btn-primary {
-            background: white;
-            color: #667eea;
-        }
-
-        .cta-btn-primary:hover {
-            background: #f8f9fa;
-            transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-        }
-
-        .cta-btn-secondary {
-            background: transparent;
-            color: white;
-            border: 2px solid white;
-        }
-
-        .cta-btn-secondary:hover {
-            background: white;
-            color: #667eea;
-            transform: translateY(-3px);
-        }
-
-        .features-section {
-            background: white;
-            padding: 4rem 2rem;
-        }
-
-        .features-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            text-align: center;
-        }
-
-        .features-title {
-            font-size: 2.5rem;
-            margin-bottom: 3rem;
-            color: #333;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            margin-top: 2rem;
-        }
-
-        .feature-card {
-            padding: 2rem;
-            border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-5px);
-        }
-
-        .feature-icon {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-        }
-
-        .feature-title {
-            font-size: 1.5rem;
-            margin-bottom: 1rem;
-            color: #333;
-        }
-
-        .feature-description {
-            color: #666;
-            line-height: 1.6;
-        }
-
-        @media (max-width: 768px) {
-            .hero-title {
-                font-size: 2.5rem;
-            }
-
-            .nav-container {
-                padding: 0 1rem;
-            }
-
-            .nav-links {
-                flex-direction: column;
-                gap: 0.5rem;
-            }
-
-            .cta-buttons {
-                flex-direction: column;
-                align-items: center;
-            }
-        }
-    </style>
-</head>
-<body>
-    <nav class="navbar">
-        <div class="nav-container">
-            <a href="/" class="logo">LinkedOut</a>
-            <div class="nav-links">
-                <a href="{% url 'login' %}">Sign In</a>
-                <a href="{% url 'signup_choice' %}" class="btn-primary">Sign Up</a>
+<div class="home-hero">
+    <div class="hero-content">
+        {% if user.is_authenticated %}
+            <h1 class="hero-title">Welcome back, {{ user.username }}!</h1>
+            <p class="hero-subtitle">Ready to explore new opportunities?</p>
+            <div class="cta-buttons">
+                <a href="{% url 'dashboard_redirect' %}" class="cta-btn cta-btn-primary">Go to Dashboard</a>
+                {% if user.is_job_seeker %}
+                    <a href="{% url 'seeker_profile_view' %}" class="cta-btn cta-btn-secondary">View Profile</a>
+                {% endif %}
             </div>
-        </div>
-    </nav>
-
-    <section class="hero-section">
-        <div class="hero-content">
+        {% else %}
             <h1 class="hero-title">Welcome to LinkedOut</h1>
             <p class="hero-subtitle">Connect with opportunities and talent in the professional world</p>
             <div class="cta-buttons">
                 <a href="{% url 'signup_choice' %}" class="cta-btn cta-btn-primary">Get Started</a>
                 <a href="{% url 'login' %}" class="cta-btn cta-btn-secondary">Sign In</a>
             </div>
-        </div>
-    </section>
+        {% endif %}
+    </div>
+</div>
 
-    <section class="features-section">
-        <div class="features-container">
-            <h2 class="features-title">Why Choose LinkedOut?</h2>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">👥</div>
-                    <h3 class="feature-title">For Job Seekers</h3>
-                    <p class="feature-description">Discover amazing career opportunities and connect with top recruiters in your field.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🎯</div>
-                    <h3 class="feature-title">For Recruiters</h3>
-                    <p class="feature-description">Find the perfect candidates for your open positions with our advanced matching system.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🚀</div>
-                    <h3 class="feature-title">Easy to Use</h3>
-                    <p class="feature-description">Simple, intuitive interface that makes professional networking effortless and enjoyable.</p>
-                </div>
-            </div>
+<section class="features-section">
+    <h2 class="features-title">Why Choose LinkedOut?</h2>
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">👥</div>
+            <h3 class="feature-title">For Job Seekers</h3>
+            <p class="feature-description">Discover amazing career opportunities and connect with top recruiters in your field.</p>
         </div>
-    </section>
-</body>
-</html>
+        <div class="feature-card">
+            <div class="feature-icon">🎯</div>
+            <h3 class="feature-title">For Recruiters</h3>
+            <p class="feature-description">Find the perfect candidates for your open positions with our advanced matching system.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🚀</div>
+            <h3 class="feature-title">Easy to Use</h3>
+            <p class="feature-description">Simple, intuitive interface that makes professional networking effortless and enjoyable.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
