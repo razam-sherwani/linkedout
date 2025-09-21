@@ -37,12 +37,6 @@ def job_edit(request, pk):
         form = JobForm(instance=job)
     return render(request, 'recruiter/job_form.html', {'form': form})
 
-@login_required
-@recruiter_required
-def my_jobs(request):
-    jobs = Job.objects.filter(recruiter=request.user)
-    return render(request, 'recruiter/my_jobs.html', {'jobs': jobs})
-    return render(request, 'recruiter/job_form.html', {'form': form})
 
 @login_required
 @recruiter_required
