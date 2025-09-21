@@ -1,15 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
 from .models import Job
 from .forms import JobForm
-
-def recruiter_required(view_func):
-    def _wrapped_view(request, *args, **kwargs):
-        if not request.user.is_authenticated or not getattr(request.user, 'is_recruiter', False):
-            raise PermissionDenied
-        return view_func(request, *args, **kwargs)
-    return _wrapped_view
+from common.utils import recruiter_required  # <-- import from common
 
 @login_required
 def dashboard(request):
@@ -42,6 +35,13 @@ def job_edit(request, pk):
             return redirect('my_jobs')
     else:
         form = JobForm(instance=job)
+    return render(request, 'recruiter/job_form.html', {'form': form})
+
+@login_required
+@recruiter_required
+def my_jobs(request):
+    jobs = Job.objects.filter(recruiter=request.user)
+    return render(request, 'recruiter/my_jobs.html', {'jobs': jobs})
     return render(request, 'recruiter/job_form.html', {'form': form})
 
 @login_required
