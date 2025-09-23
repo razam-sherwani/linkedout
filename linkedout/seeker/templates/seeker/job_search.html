@@ -1,0 +1,236 @@
+<!-- templates/seeker/job_search.html -->
+{% extends 'accounts/base.html' %}
+
+{% block title %}Job Search - LinkedOut{% endblock %}
+
+{% block content %}
+<style>
+    .search-form {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin: 2rem 0;
+    }
+    
+    .form-control, .form-select {
+        padding: 12px 15px;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 14px;
+        margin-bottom: 1.5rem;
+        width: 100%;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        outline: 0;
+    }
+    
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #333;
+        display: block;
+    }
+    
+    .checkbox-section {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin: 2rem 0;
+        margin-top:-2rem;
+    }
+    
+    .form-check {
+        margin-bottom: 2rem;
+    }
+    
+    .form-check-label {
+        font-weight: 600;
+        margin-top: -1.2rem;
+        margin-left: 2rem;
+    }
+    
+    .btn-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+        padding: 12px 30px;
+        font-weight: 600;
+        border-radius: 6px;
+        margin-right: 1rem;
+    }
+    
+    .btn-outline-secondary {
+        padding: 12px 30px;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+    
+    .job-card {
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    
+    .job-title {
+        color: #007bff;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+    
+    .job-title:hover {
+        color: #0056b3;
+        text-decoration: none;
+    }
+    
+    .text-center {
+        text-align: center;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="text-center">
+        <h2>Job Search</h2>
+    </div>
+    
+    <div class="search-form">
+        <form method="get">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="form-label">Job Title</label>
+                        {{ form.title }}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="form-label">Skills</label>
+                        {{ form.skills }}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="form-label">Location</label>
+                        {{ form.location }}
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="form-label">Minimum Salary</label>
+                        {{ form.salary_min }}
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="form-check">
+                            {{ form.remote_type }}
+                            <label class="form-check-label" for="{{ form.remote_type.id_for_label }}">
+                                Remote Work
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-8"></div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        {{ form.visa_sponsorship }}
+                        <label class="form-check-label" for="{{ form.visa_sponsorship.id_for_label }}">
+                            Visa Sponsorship
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary">Search Jobs</button>
+                <a href="{% url 'job_search' %}" class="btn btn-outline-secondary">Clear Filters</a>
+            </div>
+        </form>
+    </div>
+    
+    {% if page_obj %}
+        <div class="text-center mb-4">
+            <h4>Available Positions</h4>
+            <p class="text-muted">{{ page_obj.paginator.count }} jobs found</p>
+        </div>
+        
+        {% for job in page_obj %}
+        <div class="job-card">
+            <div class="row">
+                <div class="col-md-8">
+                    <h5>
+                        <a href="{% url 'job_detail' job.id %}" class="job-title">
+                            {{ job.title }}
+                        </a>
+                    </h5>
+                    
+                    <p class="text-muted mb-2">
+                        {{ job.recruiter.get_full_name|default:job.recruiter.username }} • {{ job.location }}
+                        {% if job.remote_type != 'onsite' %}
+                            <span class="badge bg-info ms-2">{{ job.get_remote_type_display }}</span>
+                        {% endif %}
+                    </p>
+                    
+                    <p class="mb-2">{{ job.description|truncatewords:25 }}</p>
+                    
+                    <p class="text-primary mb-0">
+                        <strong>Skills:</strong> {{ job.skills_required|truncatewords:8 }}
+                    </p>
+                </div>
+                
+                <div class="col-md-4 text-end">
+                    {% if job.salary_min or job.salary_max %}
+                        <h6 class="text-success mb-2">
+                            {% if job.salary_min and job.salary_max %}
+                                ${{ job.salary_min|floatformat:0 }} - ${{ job.salary_max|floatformat:0 }}
+                            {% elif job.salary_min %}
+                                ${{ job.salary_min|floatformat:0 }}+
+                            {% elif job.salary_max %}
+                                Up to ${{ job.salary_max|floatformat:0 }}
+                            {% endif %}
+                        </h6>
+                    {% endif %}
+                    
+                    {% if job.visa_sponsorship %}
+                        <span class="badge bg-warning text-dark mb-2">Visa Sponsorship</span>
+                    {% endif %}
+                    
+                    <div class="mt-3">
+                        <small class="text-muted d-block">{{ job.created_at|timesince }} ago</small>
+                        <a href="{% url 'job_detail' job.id %}" class="btn btn-primary btn-sm mt-2">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+    {% else %}
+        <div class="text-center py-5">
+            <h4>No Jobs Found</h4>
+            <p class="text-muted">Try changing your search criteria</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
