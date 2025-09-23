@@ -1,0 +1,13 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Recruiter Dashboard - LinkedOut{% endblock %}
+
+{% block content %}
+<div class="text-center">
+    <h1>Welcome, {{ user.first_name }}!</h1>
+    <h2>This is what recruiters will see</h2>
+    <p>You are logged in as a Recruiter</p>
+    <a href="{% url 'job_create' %}" class="btn btn-primary m-2">Post a Job</a>
+    <a href="{% url 'my_jobs' %}" class="btn btn-secondary m-2">Edit My Jobs</a>
+</div>
+{% endblock %}

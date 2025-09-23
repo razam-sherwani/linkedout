@@ -1,0 +1,26 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Choose Account Type - LinkedOut{% endblock %}
+
+{% block content %}
+<div class="text-center">
+    <h1>Join LinkedOut</h1>
+    <p>Choose how you want to use our platform:</p>
+
+    <div style="margin: 40px 0;">
+        <div style="display: inline-block; margin: 20px; padding: 30px; border: 2px solid #ddd; border-radius: 8px; width: 250px;">
+            <h3>I'm looking for a job</h3>
+            <p>Find your next opportunity</p>
+            <a href="{% url 'job_seeker_signup' %}" class="btn btn-primary">Sign up as Job Seeker</a>
+        </div>
+
+        <div style="display: inline-block; margin: 20px; padding: 30px; border: 2px solid #ddd; border-radius: 8px; width: 250px;">
+            <h3>I'm hiring</h3>
+            <p>Find talented candidates</p>
+            <a href="{% url 'recruiter_signup' %}" class="btn btn-primary">Sign up as Recruiter</a>
+        </div>
+    </div>
+
+    <p>Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+</div>
+{% endblock %}
