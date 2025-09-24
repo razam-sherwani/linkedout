@@ -8,5 +8,5 @@ urlpatterns = [
     path('jobs/', views.my_jobs, name='my_jobs'),
 
     path("jobs/<int:job_id>/board/", views.job_kanban, name="job_kanban"),
-    path("jobs/<int:job_id>/applications/<int:app_id>/update-status/", views.update_application_status, name="update_application_status"),
+    path("jobs/<int:job_id>/board/<int:app_id>/update-status/", views.update_application_status, name="update_application_status"),
 ]
