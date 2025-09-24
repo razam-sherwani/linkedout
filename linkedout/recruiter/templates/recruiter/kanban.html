@@ -38,7 +38,6 @@
         <div class="card h-100">
           <div class="card-header d-flex justify-content-between align-items-center" data-status="{{ status }}">
             <strong class="mb-0">{{ status|title }}</strong>
-            <span class="badge bg-secondary">{{ applications_by_status|get_item:status|length }}</span>
           </div>
           <div class="card-body kanban-column" data-status="{{ status }}">
             <div class="kanban-items" aria-label="{{ status }} column">
@@ -51,12 +50,9 @@
                         <br>
                         <small>{{ app.cover_letter|truncatechars:50 }}</small>
                       </div>
-                      <small class="text-muted">#{{ app.id }}</small>
                     </div>
                   </div>
                 </div>
-              {% empty %}
-                <!-- <div class="text-muted small">No applications</div> -->
               {% endfor %}
             </div>
           </div>
