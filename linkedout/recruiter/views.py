@@ -54,21 +54,22 @@ def my_jobs(request):
 @login_required
 @recruiter_required
 def job_kanban(request, job_id):
-    """
-    Render Kanban board for a single job.
-    """
     job = get_object_or_404(Job, id=job_id, recruiter=request.user)
 
+    statuses = ["applied", "accepted", "rejected"]
+
     applications_by_status = {
-        "applied": job.applications.filter(status="applied"),
-        "accepted": job.applications.filter(status="accepted"),
-        "rejected": job.applications.filter(status="rejected"),
+        status: job.applications.filter(status=status) for status in statuses
     }
 
     return render(
         request,
         "recruiter/kanban.html",
-        {"job": job, "applications_by_status": applications_by_status}
+        {
+            "job": job,
+            "applications_by_status": applications_by_status,
+            "statuses": statuses,
+        }
     )
 
 

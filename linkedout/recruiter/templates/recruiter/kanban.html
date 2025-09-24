@@ -1,4 +1,5 @@
 {% load static %}
+{% load recruiter_tags %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -27,31 +28,35 @@
     }
   </style>
 </head>
-<body class="bg-light">
+<body class="bg-light" data-job-id="{{ job.id }}">
   <div class="container py-4">
     <h1 class="mb-4">Kanban: {{ job.title }}</h1>
 
     <div class="row g-3" id="kanban-board">
-      {% for status in "applied,accepted,rejected"|split:"," %}
+      {% for status in statuses %}
       <div class="col-12 col-md-4">
         <div class="card h-100">
           <div class="card-header d-flex justify-content-between align-items-center" data-status="{{ status }}">
             <strong class="mb-0">{{ status|title }}</strong>
-            <span class="badge bg-secondary">{{ applications_by_status[status]|length }}</span>
+            <span class="badge bg-secondary">{{ applications_by_status|get_item:status|length }}</span>
           </div>
           <div class="card-body kanban-column" data-status="{{ status }}">
             <div class="kanban-items" aria-label="{{ status }} column">
-              {% for app in applications_by_status[status] %}
+              {% for app in applications_by_status|get_item:status %}
                 <div class="card mb-2 kanban-item" draggable="true" data-id="{{ app.id }}">
                   <div class="card-body py-2 px-3">
                     <div class="d-flex justify-content-between">
-                      <div>{{ app.jobseeker.get_full_name }}<br><small>{{ app.cover_letter|truncatechars:50 }}</small></div>
+                      <div>
+                        {{ app.jobseeker.get_full_name }}
+                        <br>
+                        <small>{{ app.cover_letter|truncatechars:50 }}</small>
+                      </div>
                       <small class="text-muted">#{{ app.id }}</small>
                     </div>
                   </div>
                 </div>
               {% empty %}
-                <div class="text-muted small">No applications</div>
+                <!-- <div class="text-muted small">No applications</div> -->
               {% endfor %}
             </div>
           </div>
@@ -86,9 +91,15 @@
     const containers = [...document.querySelectorAll('.kanban-items')];
 
     function attachItemHandlers(item) {
-      item.addEventListener('dragstart', () => item.classList.add('dragging'));
+      item.addEventListener('dragstart', (e) => {
+        item.classList.add('dragging');
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData('text/plain', item.dataset.id);  // <— set app id
+      });
+
       item.addEventListener('dragend', () => item.classList.remove('dragging'));
     }
+
 
     document.querySelectorAll('.kanban-item').forEach(attachItemHandlers);
 
@@ -104,16 +115,18 @@
 
       container.addEventListener('drop', (e) => {
         e.preventDefault();
-        const id = e.dataTransfer.getData('text/plain');
-        if (!id) return;
-        const card = document.querySelector(`.kanban-item[data-id='${id}']`);
+        const app_id = e.dataTransfer.getData('text/plain');
+        if (!app_id) return;
+        const card = document.querySelector(`.kanban-item[data-id='${app_id}']`);
         if (!card) return;
 
         const columnEl = container.closest('[data-status]') || container;
         const status = columnEl.dataset.status;
 
         const csrftoken = getCookie('csrftoken');
-        fetch(`/recruiter/jobs/{{ job.id }}/applications/${id}/update-status/`, {
+
+        let job_id = document.body.dataset.jobId;
+        fetch(`/recruiter/jobs/${job_id}/board/${app_id}/update-status/`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken || '' },
           body: JSON.stringify({ status })
