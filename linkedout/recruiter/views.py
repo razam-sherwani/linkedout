@@ -46,6 +46,13 @@ def job_edit(request, pk):
 
 @login_required
 @recruiter_required
+def my_jobs(request):
+    jobs = Job.objects.filter(recruiter=request.user)
+    return render(request, 'recruiter/my_jobs.html', {'jobs': jobs})
+
+
+@login_required
+@recruiter_required
 def job_kanban(request, job_id):
     """
     Render Kanban board for a single job.
