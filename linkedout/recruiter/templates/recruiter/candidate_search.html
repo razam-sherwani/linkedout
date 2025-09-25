@@ -1,0 +1,106 @@
+{% extends "accounts/base.html" %}
+{% block title %}Search Candidates{% endblock %}
+{% block content %}
+<h2>Search Candidates</h2>
+<form method="get">
+    <h3>Basic Info</h3>
+    <div class="form-group">
+        <label for="id_headlines">Headlines</label>
+        {{ form.headlines }}
+    </div>
+    <div class="form-group">
+        <label for="id_skills">Skills</label>
+        {{ form.skills }}
+    </div>
+    <div class="form-group">
+        <label for="id_locations">Locations</label>
+        {{ form.locations }}
+    </div>
+    <div class="form-group">
+        <label for="id_projects">Projects (keywords)</label>
+        {{ form.projects }}
+    </div>
+    <h3>Education</h3>
+    <div class="form-group">
+        <label for="id_education_institutions">Education Institutions</label>
+        {{ form.education_institutions }}
+    </div>
+    <div class="form-group">
+        <label for="id_education_degrees">Degrees</label>
+        {{ form.education_degrees }}
+    </div>
+    <div class="form-group">
+        <label for="id_education_fields_of_study">Fields of Study</label>
+        {{ form.education_fields_of_study }}
+    </div>
+    <h3>Work Experience</h3>
+    <div class="form-group">
+        <label for="id_work_companies">Companies</label>
+        {{ form.work_companies }}
+    </div>
+    <div class="form-group">
+        <label for="id_work_positions">Positions</label>
+        {{ form.work_positions }}
+    </div>
+    <h3>Links</h3>
+    <div class="form-group">
+        <label for="id_link_titles">Link Titles</label>
+        {{ form.link_titles }}
+    </div>
+    <div class="form-group">
+        <label for="id_link_urls">Link URLs</label>
+        {{ form.link_urls }}
+    </div>
+    <button type="submit" class="btn btn-primary">Search</button>
+</form>
+{% if results is not None %}
+    <h3>Results:</h3>
+    {% if results %}
+        <ul>
+        {% for candidate in results %}
+            <li style="margin-bottom: 30px;">
+                <strong>{{ candidate.user.username }}</strong>
+                {% if candidate.headline %}
+                    <div><strong>Headlines:</strong> {{ candidate.headline }}</div>
+                {% endif %}
+                {% if candidate.skills %}
+                    <div><strong>Skills:</strong> {{ candidate.skills }}</div>
+                {% endif %}
+                {% if candidate.education.all %}
+                    <div><strong>Education:</strong>
+                        <ul>
+                        {% for edu in candidate.education.all %}
+                            <li>{{ edu.degree }} at {{ edu.institution }}{% if edu.field_of_study %} ({{ edu.field_of_study }}){% endif %}</li>
+                        {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                {% if candidate.work_experience.all %}
+                    <div><strong>Work Experience:</strong>
+                        <ul>
+                        {% for exp in candidate.work_experience.all %}
+                            <li>{{ exp.position }} at {{ exp.company }}</li>
+                        {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                {% if candidate.links.all %}
+                    <div><strong>Links:</strong>
+                        <ul>
+                        {% for link in candidate.links.all %}
+                            <li>
+                                <a href="{{ link.url }}" target="_blank">{{ link.title|default:link.url }}</a>
+                                ({{ link.get_link_type_display }})
+                            </li>
+                        {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No candidates found.</p>
+    {% endif %}
+{% endif %}
+{% endblock %}
