@@ -47,7 +47,6 @@ class ProfileLinkForm(forms.ModelForm):
             'title': forms.TextInput(attrs={'placeholder': 'Optional title for the link'}),
         }
 
-# Inline formsets for managing multiple education, work experience, and links
 EducationFormSet = inlineformset_factory(
     JobSeekerProfile, Education,
     form=EducationForm,

@@ -147,7 +147,7 @@ def job_search(request):
             )
         
         if skills:
-            jobs = jobs.filter(skills_required__icontains=skills)
+            jobs = jobs.filter(description__icontains=skills)
 
         if location:
             jobs = jobs.filter(location__icontains=location)
@@ -163,7 +163,7 @@ def job_search(request):
             )
         
         if remote_type:
-            jobs = jobs.filter(remote_type=remote_type)
+            jobs = jobs.filter(remote=remote_type)
         
         if visa_sponsorship:
             jobs = jobs.filter(visa_sponsorship=True)
@@ -181,7 +181,7 @@ def job_detail(request, job_id):
     
     job = get_object_or_404(Job, id=job_id)
     
-    has_applied = job.applications.filter(job_seeker=request.user).exists()
+    has_applied = job.filter(job_seeker=request.user).exists()
     
     context = {
         'job': job,
@@ -203,12 +203,12 @@ def apply_to_job(request, job_id):
         messages.error(request, "Please complete your profile before applying to jobs.")
         return redirect('seeker_profile_create')
     
-    if job.applications.filter(job_seeker=request.user).exists():
+    if job.filter(job_seeker=request.user).exists():
         messages.warning(request, "You have already applied to this job.")
         return redirect('seeker_job_detail', job_id=job_id)
     
-    from recruiter.models import Application
-    Application.objects.create(
+    from recruiter.models import Job
+    Job.objects.create(
         job_posting=job,
         job_seeker=request.user,
         cover_letter=request.POST.get('cover_letter', ''),
