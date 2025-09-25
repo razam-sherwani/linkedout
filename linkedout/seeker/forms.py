@@ -11,9 +11,19 @@ class JobSeekerProfileForm(forms.ModelForm):
 
     class Meta:
         model = JobSeekerProfile
-        fields = ['headline', 'skills']
+        fields = ['headline', 'skills', 'location_lat', 'location_lng', 'location_address']
+        labels = {
+            'headline' : 'Headline',
+            'skills' : 'Skills',
+            'location_lat' : 'Latitude',
+            'location_lng' : 'Longitude',
+            'location_address' : 'Address (optional)',
+        }
         widgets = {
             'headline': forms.TextInput(attrs={'placeholder': 'e.g. Software Engineer | Full-Stack Developer'}),
+            'location_lat' : forms.NumberInput(attrs={'step': '0.000001', 'placeholder': 'e.g. 33.7756'}),
+            'location_lng' : forms.NumberInput(attrs={'step': '0.000001', 'placeholder': 'e.g. -84.3963'}),
+            'location_address': forms.TextInput(attrs={'placeholder': '123 Main St, Atlanta GA'}),
         }
 
 class EducationForm(forms.ModelForm):

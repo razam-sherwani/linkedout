@@ -7,17 +7,8 @@ from .forms import JobSeekerProfileForm, EducationFormSet, WorkExperienceFormSet
 
 @login_required
 def dashboard(request):
-    if not request.user.is_job_seeker():
-        return redirect('recruiter_dashboard')
-
-    # Check if user has a profile, if not redirect to create one
-    try:
-        profile = request.user.jobseekerprofile
-    except JobSeekerProfile.DoesNotExist:
-        messages.info(request, "Please complete your profile to get started.")
-        return redirect('seeker_profile_create')
-
-    return render(request, 'seeker/dashboard.html', {'profile': profile})
+    profile = JobSeekerProfile.objects.filter(user=request.user).first()
+    return render(request, "seeker/dashboard.html", {profile: profile})
 
 @login_required
 def profile_create(request):
@@ -113,3 +104,15 @@ def profile_view(request):
         return redirect('seeker_profile_create')
 
     return render(request, 'seeker/profile_view.html', {'profile': profile})
+
+@login_required
+def jobs_map(request):
+    profile, _ = JobSeekerProfile.objects.get_or_create(user=request.user)
+    center_lat = float(profile.location_lat) if profile.location_lat is not None else 33.7756
+    center_lng = float(profile.location_lng) if profile.location_lng is not None else -84.3963
+
+    return render(request, 'seeker/jobs_map.html', {
+        'has_location': (profile.location_lat is not None and profile.location_lng is not None),
+        'center_lat': center_lat,
+        'center_lng': center_lng,
+    })

@@ -8,6 +8,13 @@ class JobSeekerProfile(models.Model):
 
     def __str__(self):
         return f"{self.user.username}'s Profile"
+    
+    location_lat = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    location_lng = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    location_address = models.CharField(max_length=255, blank=True)
+
+    def has_location(self) -> bool:
+        return self.location_lat is not None and self.location_lng is not None
 
 class Education(models.Model):
     profile = models.ForeignKey(JobSeekerProfile, on_delete=models.CASCADE, related_name='education')

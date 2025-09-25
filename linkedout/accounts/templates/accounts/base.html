@@ -93,6 +93,7 @@
             <a href="{% url 'dashboard_redirect' %}">Dashboard</a>
             {% if user.is_job_seeker %}
                 <a href="{% url 'seeker_profile_view' %}">My Profile</a>
+                <a href="{% url 'seeker_jobs_map' %}">Jobs Near Me</a>
             {% endif %}
             <a href="{% url 'logout' %}">Logout</a>
         {% else %}

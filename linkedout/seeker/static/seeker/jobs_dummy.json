@@ -1,0 +1,12 @@
+[
+    { "id": "job-001", "title": "Software Engineering Intern", "company": "Acme Corp", "lat": 33.7756, "lng": -84.3963, "city": "Atlanta, GA" },
+    { "id": "job-002", "title": "Frontend Developer", "company": "Peachtree Tech", "lat": 33.7490, "lng": -84.3880, "city": "Downtown Atlanta, GA" },
+    { "id": "job-003", "title": "Data Analyst", "company": "Northside Analytics", "lat": 34.0754, "lng": -84.2941, "city": "Alpharetta, GA" },
+    { "id": "job-004", "title": "QA Engineer", "company": "Decatur Labs", "lat": 33.7748, "lng": -84.2963, "city": "Decatur, GA" },
+    { "id": "job-005", "title": "Backend Engineer", "company": "Midtown Systems", "lat": 33.7810, "lng": -84.3837, "city": "Midtown Atlanta, GA" },
+    { "id": "job-006", "title": "Mobile Developer", "company": "Smyrna Mobile", "lat": 33.8830, "lng": -84.5144, "city": "Smyrna, GA" },
+    { "id": "job-007", "title": "Product Manager Intern", "company": "Buckhead Ventures", "lat": 33.8465, "lng": -84.3620, "city": "Buckhead, GA" },
+    { "id": "job-008", "title": "Cloud Support Engineer", "company": "Roswell Cloud", "lat": 34.0232, "lng": -84.3616, "city": "Roswell, GA" },
+    { "id": "job-009", "title": "Security Engineer", "company": "Marietta Cyber", "lat": 33.9526, "lng": -84.5499, "city": "Marietta, GA" },
+    { "id": "job-010", "title": "AI Research Assistant", "company": "Emory AI Lab", "lat": 33.8006, "lng": -84.3182, "city": "Druid Hills, GA" }
+  ]
