@@ -1,8 +1,11 @@
+import json
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import Job
+from .models import Job, Application
+from django.http import JsonResponse
+from common.utils import recruiter_required
 from .forms import JobForm, CandidateSearchForm
-from common.utils import recruiter_required  # <-- import from common
 from seeker.models import JobSeekerProfile
 
 @login_required
@@ -44,6 +47,53 @@ def job_edit(request, pk):
 def my_jobs(request):
     jobs = Job.objects.filter(recruiter=request.user)
     return render(request, 'recruiter/my_jobs.html', {'jobs': jobs})
+
+
+
+@login_required
+@recruiter_required
+def job_kanban(request, job_id):
+    job = get_object_or_404(Job, id=job_id, recruiter=request.user)
+
+    statuses = ["applied", "accepted", "rejected"]
+
+    applications_by_status = {
+        status: job.applications.filter(status=status) for status in statuses
+    }
+
+    return render(
+        request,
+        "recruiter/kanban.html",
+        {
+            "job": job,
+            "applications_by_status": applications_by_status,
+            "statuses": statuses,
+        }
+    )
+
+
+@login_required
+@recruiter_required
+def update_application_status(request, job_id, app_id):
+    """
+    Update the status of an application via AJAX POST.
+    """
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=405)
+
+    job = get_object_or_404(Job, id=job_id, recruiter=request.user)
+    application = get_object_or_404(Application, id=app_id, job=job)
+
+    try:
+        data = json.loads(request.body)
+        new_status = data.get("status")
+        if new_status not in dict(Application.STATUS_CHOICES):
+            return JsonResponse({"error": "Invalid status"}, status=400)
+        application.status = new_status
+        application.save()
+        return JsonResponse({"success": True, "status": new_status})
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
 
 @login_required
 @recruiter_required
@@ -88,3 +138,4 @@ def candidate_search(request):
             queryset = queryset.filter(headline__icontains=projects)
         results = queryset.distinct()
     return render(request, 'recruiter/candidate_search.html', {'form': form, 'results': results})
+
