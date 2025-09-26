@@ -9,7 +9,7 @@
         <h2>{{ profile.headline|default:"Job Seeker Dashboard" }}</h2>
         <div style="margin: 20px 0;">
             <a href="{% url 'seeker_profile_view' %}" class="btn btn-primary">View Profile</a>
-            <a href="{% url 'job_search' %}" class="btn btn-secondary">Job Search</a>
+            <a href="{% url 'seeker_profile_edit' %}" class="btn btn-secondary">Edit Profile</a>
         </div>
 
         {% if profile.skills %}
