@@ -1,0 +1,386 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}{{ job.title }} - LinkedOut{% endblock %}
+
+{% block content %}
+<style>
+    .job-detail-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+    
+    .job-header {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        padding: 2rem;
+    }
+    
+    .job-body {
+        padding: 2rem;
+    }
+    
+    .job-meta {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+    }
+    
+    .meta-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.75rem;
+    }
+    
+    .meta-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .meta-label {
+        font-weight: 600;
+        color: #495057;
+        min-width: 120px;
+    }
+    
+    .meta-value {
+        color: #212529;
+    }
+    
+    .badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        border-radius: 50px;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .badge-success {
+        background-color: #28a745;
+        color: white;
+    }
+    
+    .badge-info {
+        background-color: #17a2b8;
+        color: white;
+    }
+    
+    .badge-warning {
+        background-color: #ffc107;
+        color: #212529;
+    }
+    
+    .application-section {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 2rem;
+        margin-top: 2rem;
+    }
+    
+    .quick-apply-container {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+        margin-bottom: 1.5rem;
+    }
+    
+    .btn-quick-apply {
+        background: #28a745;
+        border-color: #28a745;
+        color: white;
+        padding: 15px 30px;
+        font-weight: 600;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        white-space: nowrap;
+    }
+    
+    .btn-quick-apply:hover {
+        background: #218838;
+        border-color: #1e7e34;
+        color: white;
+    }
+    
+    .btn-customize {
+        background: #007bff;
+        border-color: #007bff;
+        color: white;
+        padding: 15px 20px;
+        font-weight: 500;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+    
+    .btn-customize:hover {
+        background: #0056b3;
+        border-color: #004085;
+        color: white;
+    }
+    
+    .btn-secondary {
+        background: #6c757d;
+        border-color: #6c757d;
+        color: white;
+        padding: 12px 30px;
+        font-weight: 600;
+        border-radius: 6px;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-secondary:hover {
+        background: #545b62;
+        border-color: #4e555b;
+        color: white;
+        text-decoration: none;
+    }
+    
+    .cover-letter-section {
+        display: none;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 2px solid #e9ecef;
+    }
+    
+    .cover-letter-section.show {
+        display: block;
+    }
+    
+    .cover-letter-textarea {
+        width: 100%;
+        min-height: 120px;
+        padding: 12px;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 14px;
+        resize: vertical;
+        margin-bottom: 1rem;
+    }
+    
+    .cover-letter-textarea:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    
+    .template-buttons {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .btn-template {
+        background: #e9ecef;
+        border: 1px solid #ced4da;
+        color: #495057;
+        padding: 6px 12px;
+        font-size: 12px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    
+    .btn-template:hover {
+        background: #dee2e6;
+        border-color: #adb5bd;
+    }
+    
+    .already-applied {
+        background: #d1ecf1;
+        color: #0c5460;
+        padding: 1rem;
+        border-radius: 8px;
+        border-left: 4px solid #17a2b8;
+        margin-top: 2rem;
+    }
+    
+    .apply-hint {
+        font-size: 14px;
+        color: #6c757d;
+        margin-top: 0.5rem;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="job-detail-card">
+        <div class="job-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-2">{{ job.title }}</h1>
+                    <h5 class="mb-0 opacity-75">{{ job.recruiter.get_full_name|default:job.recruiter.username }}</h5>
+                </div>
+                <div class="col-md-4 text-end">
+                    {% if job.salary_min or job.salary_max %}
+                        <h4 class="mb-0">
+                            {% if job.salary_min and job.salary_max %}
+                                ${{ job.salary_min|floatformat:0 }} - ${{ job.salary_max|floatformat:0 }}
+                            {% elif job.salary_min %}
+                                ${{ job.salary_min|floatformat:0 }}+
+                            {% elif job.salary_max %}
+                                Up to ${{ job.salary_max|floatformat:0 }}
+                            {% endif %}
+                        </h4>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="job-body">
+            <div class="job-meta">
+                <div class="meta-item">
+                    <span class="meta-label">Location:</span>
+                    <span class="meta-value">{{ job.location }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Posted:</span>
+                    <span class="meta-value">{{ job.created_at|timesince }} ago</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Work Type:</span>
+                    <span class="meta-value">
+                        {% if job.remote %}
+                            <span class="badge badge-info">Remote Available</span>
+                        {% else %}
+                            <span class="badge badge-secondary">On-site</span>
+                        {% endif %}
+                    </span>
+                </div>
+                {% if job.visa_sponsorship %}
+                <div class="meta-item">
+                    <span class="meta-label">Visa:</span>
+                    <span class="meta-value">
+                        <span class="badge badge-warning">Visa Sponsorship Available</span>
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="job-description">
+                <h3 class="mb-3">Job Description</h3>
+                <div style="white-space: pre-wrap; line-height: 1.6;">{{ job.description }}</div>
+            </div>
+            
+            {% if has_applied %}
+                <div class="already-applied">
+                    <h5 class="mb-2">✓ Application Submitted</h5>
+                    <p class="mb-0">You have already applied to this position. Your application is being reviewed by the recruiter.</p>
+                </div>
+            {% else %}
+                <div class="application-section">
+                    <h4 class="mb-3">Apply for this Position</h4>
+                    
+                    <div class="quick-apply-container">
+                        <form method="post" action="{% url 'apply_to_job' job.id %}" id="quickApplyForm">
+                            {% csrf_token %}
+                            <input type="hidden" name="cover_letter" id="hiddenCoverLetter" value="">
+                            <button type="submit" class="btn-quick-apply" id="quickApplyBtn">
+                                Quick Apply
+                            </button>
+                        </form>
+                        <button type="button" class="btn-customize" onclick="toggleCoverLetter()">
+                            + Add Personal Note
+                        </button>
+                    </div>
+                    
+                    <div class="apply-hint">
+                        <strong>Quick Apply:</strong> Submit your application instantly using your profile information, or add a personal note to stand out.
+                    </div>
+                    
+                    <div class="cover-letter-section" id="coverLetterSection">
+                        <h5 class="mb-3">Personal Note</h5>
+                        <p class="text-muted mb-3">Add a personalized message to make your application stand out:</p>
+                        
+                        <div class="template-buttons">
+                            <button type="button" class="btn-template" onclick="insertTemplate('interested')">Why I'm interested</button>
+                            <button type="button" class="btn-template" onclick="insertTemplate('experience')">Relevant experience</button>
+                            <button type="button" class="btn-template" onclick="insertTemplate('skills')">Key skills</button>
+                            <button type="button" class="btn-template" onclick="insertTemplate('clear')">Clear</button>
+                        </div>
+                        
+                        <textarea 
+                            name="cover_letter" 
+                            id="coverLetterText" 
+                            class="cover-letter-textarea"
+                            placeholder="Dear {{ job.recruiter.get_full_name|default:job.recruiter.username }},&#10;&#10;I am excited to apply for the {{ job.title }} position at your company. Here's why I believe I'd be a great fit:&#10;&#10;[Your personalized message here]&#10;&#10;Thank you for considering my application.&#10;&#10;Best regards,&#10;{{ user.get_full_name|default:user.username }}"
+                        ></textarea>
+                        
+                        <div style="display: flex; gap: 1rem;">
+                            <button type="button" class="btn-quick-apply" onclick="submitWithNote()">
+                                Apply with Note
+                            </button>
+                            <button type="button" class="btn-secondary" onclick="toggleCoverLetter()">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="text-center">
+        <a href="{% url 'job_search' %}" class="btn-secondary">← Back to Job Search</a>
+    </div>
+</div>
+
+<script>
+function toggleCoverLetter() {
+    const section = document.getElementById('coverLetterSection');
+    section.classList.toggle('show');
+    
+    if (section.classList.contains('show')) {
+        document.getElementById('coverLetterText').focus();
+    }
+}
+
+function submitWithNote() {
+    const coverLetterText = document.getElementById('coverLetterText').value;
+    document.getElementById('hiddenCoverLetter').value = coverLetterText;
+    document.getElementById('quickApplyForm').submit();
+}
+
+function insertTemplate(type) {
+    const textarea = document.getElementById('coverLetterText');
+    let template = '';
+    
+    switch(type) {
+        case 'interested':
+            template = "I am particularly interested in this role because ";
+            break;
+        case 'experience':
+            template = "My relevant experience includes ";
+            break;
+        case 'skills':
+            template = "I bring strong skills in ";
+            break;
+        case 'clear':
+            textarea.value = '';
+            return;
+    }
+    
+    if (template) {
+        const currentPos = textarea.selectionStart;
+        const textBefore = textarea.value.substring(0, currentPos);
+        const textAfter = textarea.value.substring(currentPos);
+        textarea.value = textBefore + template + textAfter;
+        textarea.selectionStart = textarea.selectionEnd = currentPos + template.length;
+        textarea.focus();
+    }
+}
+
+document.getElementById('coverLetterText').addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.max(120, this.scrollHeight) + 'px';
+});
+</script>
+{% endblock %}

@@ -8,10 +8,12 @@
     {% if profile %}
         <h2>{{ profile.headline|default:"Job Seeker Dashboard" }}</h2>
         <div style="margin: 20px 0;">
-            <a href="{% url 'seeker_profile_view' %}" class="btn btn-primary">View Profile</a>
-            <a href="{% url 'job_search' %}" class="btn btn-secondary">Job Search</a>
-        </div>
+            <a href="{% url 'seeker_profile_view' %}" class="btn btn-primary m-2">View Profile</a>
+            <a href="{% url 'job_search' %}" class="btn btn-secondary m-2">Job Search</a>
+            <a href="{% url 'seeker_applications' %}" class="btn btn-primary m-2">My Applications</a>
 
+        </div>
+        
         {% if profile.skills %}
             <div style="margin-top: 20px; text-align: left;">
                 <h3>Quick Overview:</h3>

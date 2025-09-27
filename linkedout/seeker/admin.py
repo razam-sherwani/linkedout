@@ -37,4 +37,4 @@ class ProfileLinkAdmin(admin.ModelAdmin):
     list_display = ['profile', 'link_type', 'title', 'url']
     list_filter = ['link_type']
     search_fields = ['profile__user__username', 'title', 'url']
-
+    

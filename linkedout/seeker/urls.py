@@ -8,4 +8,7 @@ urlpatterns = [
     path('profile/', views.profile_view, name='seeker_profile_view'),
     path('search/', views.job_search, name='job_search'),
     path('jobs/<int:job_id>/', views.job_detail, name='seeker_job_detail'),
+    path('jobs/<int:job_id>/apply/', views.apply_to_job, name='apply_to_job'),
+    path('my-applications/', views.seeker_applications, name='seeker_applications'),
+
 ]

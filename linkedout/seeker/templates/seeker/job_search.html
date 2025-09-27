@@ -39,24 +39,6 @@
         display: block;
     }
     
-    .checkbox-section {
-        background: #f8f9fa;
-        padding: 1.5rem;
-        border-radius: 8px;
-        margin: 2rem 0;
-        margin-top:-2rem;
-    }
-    
-    .form-check {
-        margin-bottom: 2rem;
-    }
-    
-    .form-check-label {
-        font-weight: 600;
-        margin-top: -1.2rem;
-        margin-left: 2rem;
-    }
-    
     .btn-primary {
         background-color: #007bff;
         border-color: #007bff;
@@ -79,6 +61,12 @@
         padding: 1.5rem;
         margin-bottom: 1.5rem;
         box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        transition: all 0.2s ease;
+    }
+    
+    .job-card:hover {
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transform: translateY(-2px);
     }
     
     .job-title {
@@ -96,11 +84,88 @@
     .text-center {
         text-align: center;
     }
+    
+    .job-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .btn-quick-apply {
+        background: #28a745;
+        border: none;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 5px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    
+    .btn-quick-apply:hover {
+        background: #218838;
+    }
+    
+    .btn-view-details {
+        background: #007bff;
+        border: none;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 5px;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-block;
+        transition: background 0.2s;
+    }
+    
+    .btn-view-details:hover {
+        background: #0056b3;
+        color: white;
+        text-decoration: none;
+    }
+    
+    .no-jobs-message {
+        text-align: center;
+        padding: 3rem;
+        color: #6c757d;
+    }
+    
+    .applications-notice {
+        background: #d1ecf1;
+        border: 1px solid #bee5eb;
+        color: #0c5460;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+    
+    .applications-notice a {
+        color: #0c5460;
+        font-weight: 600;
+        text-decoration: underline;
+    }
+    
+    .applications-notice a:hover {
+        color: #062c33;
+    }
 </style>
 
 <div class="container mt-4">
-    <div class="text-center">
-        <h2>Job Search</h2>
+    <div class="text-center mb-4">
+        <h2>Find Your Next Opportunity</h2>
+        {% if jobs %}
+            <p class="text-muted">{{ jobs|length }} available positions</p>
+        {% endif %}
+    </div>
+    
+    <!-- Notice about applications -->
+    <div class="applications-notice">
+        📄 See jobs you've already applied to 
+        <a href="{% url 'seeker_applications' %}">Check your applications here</a>
     </div>
     
     <div class="search-form">
@@ -168,33 +233,34 @@
         </form>
     </div>
     
-    {% if page_obj %}
+    <!-- Available Jobs Section -->
+    {% if jobs %}
         <div class="text-center mb-4">
             <h4>Available Positions</h4>
-            <p class="text-muted">{{ page_obj.paginator.count }} jobs found</p>
+            <p class="text-muted">Fresh opportunities waiting for you</p>
         </div>
         
-        {% for job in page_obj %}
+        {% for job in jobs %}
         <div class="job-card">
             <div class="row">
                 <div class="col-md-8">
                     <h5>
-                        <a href="{% url 'job_detail' job.id %}" class="job-title">
+                        <a href="{% url 'seeker_job_detail' job.id %}" class="job-title">
                             {{ job.title }}
                         </a>
                     </h5>
                     
                     <p class="text-muted mb-2">
                         {{ job.recruiter.get_full_name|default:job.recruiter.username }} • {{ job.location }}
-                        {% if job.remote_type != 'onsite' %}
-                            <span class="badge bg-info ms-2">{{ job.get_remote_type_display }}</span>
+                        {% if job.remote %}
+                            <span class="badge bg-info ms-2">Remote Available</span>
                         {% endif %}
                     </p>
                     
                     <p class="mb-2">{{ job.description|truncatewords:25 }}</p>
                     
                     <p class="text-primary mb-0">
-                        <strong>Skills:</strong> {{ job.description|truncatewords:8 }}
+                        <strong>Description:</strong> {{ job.description|truncatewords:8 }}
                     </p>
                 </div>
                 
@@ -217,9 +283,19 @@
                     
                     <div class="mt-3">
                         <small class="text-muted d-block">{{ job.created_at|timesince }} ago</small>
-                        <a href="{% url 'job_detail' job.id %}" class="btn btn-primary btn-sm mt-2">
-                            View Details
-                        </a>
+                        
+                        <div class="job-actions">
+                            <form method="post" action="{% url 'apply_to_job' job.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-quick-apply">
+                                    Quick Apply
+                                </button>
+                            </form>
+                            
+                            <a href="{% url 'seeker_job_detail' job.id %}" class="btn-view-details">
+                                View Details
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -227,9 +303,12 @@
         {% endfor %}
         
     {% else %}
-        <div class="text-center py-5">
-            <h4>No Jobs Found</h4>
-            <p class="text-muted">Try changing your search criteria</p>
+        <div class="no-jobs-message">
+            <h4>No Available Jobs Found</h4>
+            <p>Try adjusting your search criteria or check back later for new opportunities.</p>
+            <div style="margin-top: 1rem;">
+                <a href="{% url 'seeker_applications' %}" class="btn btn-outline-secondary">View My Applications</a>
+            </div>
         </div>
     {% endif %}
 </div>
