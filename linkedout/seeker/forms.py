@@ -1,7 +1,6 @@
 from django import forms
 from django.forms import inlineformset_factory
 from .models import JobSeekerProfile, Education, WorkExperience, ProfileLink
-from recruiter.models import Job
 
 class JobSeekerProfileForm(forms.ModelForm):
     skills = forms.CharField(

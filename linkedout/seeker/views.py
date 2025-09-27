@@ -2,12 +2,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from common.utils import seeker_required
 from django.contrib import messages
-from django.db.models import Q
-from recruiter.models import Job, Application
 from django.db import transaction
 from .models import JobSeekerProfile
 from .forms import JobSeekerProfileForm, EducationFormSet, WorkExperienceFormSet, ProfileLinkFormSet, JobSearchForm
-
 
 @login_required
 def dashboard(request):
@@ -22,6 +19,7 @@ def dashboard(request):
 @login_required
 def profile_create(request):
 
+    # Check if profile already exists
     if hasattr(request.user, 'jobseekerprofile'):
         return redirect('seeker_profile_edit')
 
