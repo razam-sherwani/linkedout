@@ -31,22 +31,32 @@ def profile_create(request):
         links_formset = ProfileLinkFormSet(request.POST)
 
         if form.is_valid() and education_formset.is_valid() and experience_formset.is_valid() and links_formset.is_valid():
-            with transaction.atomic():
-                profile = form.save(commit=False)
-                profile.user = request.user
-                profile.save()
+            # Check if at least one education entry is provided (only requirement)
+            has_education = any(
+                form_data.cleaned_data and not form_data.cleaned_data.get('DELETE', False)
+                for form_data in education_formset.forms
+                if form_data.cleaned_data
+            )
 
-                education_formset.instance = profile
-                education_formset.save()
+            if not has_education:
+                messages.error(request, 'Please add at least one education entry to complete your profile.')
+            else:
+                with transaction.atomic():
+                    profile = form.save(commit=False)
+                    profile.user = request.user
+                    profile.save()
 
-                experience_formset.instance = profile
-                experience_formset.save()
+                    education_formset.instance = profile
+                    education_formset.save()
 
-                links_formset.instance = profile
-                links_formset.save()
+                    experience_formset.instance = profile
+                    experience_formset.save()
 
-                messages.success(request, 'Profile created successfully!')
-                return redirect('seeker_dashboard')
+                    links_formset.instance = profile
+                    links_formset.save()
+
+                    messages.success(request, 'Profile created successfully!')
+                    return redirect('seeker_dashboard')
     else:
         form = JobSeekerProfileForm()
         education_formset = EducationFormSet()
