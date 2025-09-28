@@ -21,3 +21,29 @@ class Job(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Application(models.Model):
+    STATUS_CHOICES = [
+        ("applied", "Applied"),
+        ("accepted", "Accepted"),
+        ("rejected", "Rejected"),
+    ]
+
+    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name="applications")
+    jobseeker = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="applications"
+    )
+    cover_letter = models.TextField()
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="applied")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["job", "jobseeker"], name="unique_job_application")
+        ]
+
+    def __str__(self):
+        return f"{self.jobseeker} → {self.job} ({self.status})"

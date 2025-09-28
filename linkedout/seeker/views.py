@@ -1,21 +1,26 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from common.utils import seeker_required
 from django.contrib import messages
+from django.db.models import Q
+from recruiter.models import Job, Application
 from django.db import transaction
 from .models import JobSeekerProfile
-from .forms import JobSeekerProfileForm, EducationFormSet, WorkExperienceFormSet, ProfileLinkFormSet
+from .forms import JobSeekerProfileForm, EducationFormSet, WorkExperienceFormSet, ProfileLinkFormSet, JobSearchForm
 
 @login_required
 def dashboard(request):
-    profile = JobSeekerProfile.objects.filter(user=request.user).first()
-    return render(request, "seeker/dashboard.html", {profile: profile})
+    try:
+        profile = request.user.jobseekerprofile
+    except JobSeekerProfile.DoesNotExist:
+        messages.info(request, "Please complete your profile to get started.")
+        return redirect('seeker_profile_create')
+
+    return render(request, 'seeker/dashboard.html', {'profile': profile})
 
 @login_required
 def profile_create(request):
-    if not request.user.is_job_seeker():
-        return redirect('recruiter_dashboard')
 
-    # Check if profile already exists
     if hasattr(request.user, 'jobseekerprofile'):
         return redirect('seeker_profile_edit')
 
@@ -26,22 +31,32 @@ def profile_create(request):
         links_formset = ProfileLinkFormSet(request.POST)
 
         if form.is_valid() and education_formset.is_valid() and experience_formset.is_valid() and links_formset.is_valid():
-            with transaction.atomic():
-                profile = form.save(commit=False)
-                profile.user = request.user
-                profile.save()
+            # Check if at least one education entry is provided (only requirement)
+            has_education = any(
+                form_data.cleaned_data and not form_data.cleaned_data.get('DELETE', False)
+                for form_data in education_formset.forms
+                if form_data.cleaned_data
+            )
 
-                education_formset.instance = profile
-                education_formset.save()
+            if not has_education:
+                messages.error(request, 'Please add at least one education entry to complete your profile.')
+            else:
+                with transaction.atomic():
+                    profile = form.save(commit=False)
+                    profile.user = request.user
+                    profile.save()
 
-                experience_formset.instance = profile
-                experience_formset.save()
+                    education_formset.instance = profile
+                    education_formset.save()
 
-                links_formset.instance = profile
-                links_formset.save()
+                    experience_formset.instance = profile
+                    experience_formset.save()
 
-                messages.success(request, 'Profile created successfully!')
-                return redirect('seeker_dashboard')
+                    links_formset.instance = profile
+                    links_formset.save()
+
+                    messages.success(request, 'Profile created successfully!')
+                    return redirect('seeker_dashboard')
     else:
         form = JobSeekerProfileForm()
         education_formset = EducationFormSet()
@@ -58,8 +73,6 @@ def profile_create(request):
 
 @login_required
 def profile_edit(request):
-    if not request.user.is_job_seeker():
-        return redirect('recruiter_dashboard')
 
     profile = get_object_or_404(JobSeekerProfile, user=request.user)
 
@@ -94,8 +107,6 @@ def profile_edit(request):
 
 @login_required
 def profile_view(request):
-    if not request.user.is_job_seeker():
-        return redirect('recruiter_dashboard')
 
     try:
         profile = request.user.jobseekerprofile
@@ -106,6 +117,123 @@ def profile_view(request):
     return render(request, 'seeker/profile_view.html', {'profile': profile})
 
 @login_required
+def job_search(request): 
+
+    try: 
+        profile = request.user.jobseekerprofile
+    except JobSeekerProfile.DoesNotExist:
+        messages.info(request, "You need to complete your profile before job search.")
+        return redirect('seeker_profile_create')
+    
+    user_applied_job_ids = Application.objects.filter(jobseeker=request.user).values_list('job_id', flat=True)
+    jobs = Job.objects.exclude(id__in=user_applied_job_ids).order_by('-created_at')
+
+    form = JobSearchForm(request.GET or None)
+
+    if form.is_valid():
+        title = form.cleaned_data.get('title')
+        skills = form.cleaned_data.get('skills')
+        location = form.cleaned_data.get('location')
+        salary_min = form.cleaned_data.get('salary_min')
+        remote_type = form.cleaned_data.get('remote_type')
+        visa_sponsorship = form.cleaned_data.get('visa_sponsorship')
+
+        if title: 
+            jobs = jobs.filter(
+                Q(title__icontains=title) |
+                Q(description__icontains=title)
+            )
+        
+        if skills:
+            jobs = jobs.filter(description__icontains=skills)
+
+        if location:
+            jobs = jobs.filter(location__icontains=location)
+        
+        if salary_min:
+            jobs = jobs.filter(
+                Q(salary_max__gte=salary_min) | Q(salary_max__isnull=True)
+            )
+        
+        if remote_type:
+            jobs = jobs.filter(remote=True)
+        
+        if visa_sponsorship:
+            jobs = jobs.filter(visa_sponsorship=True)
+
+    context = {
+        'form': form,
+        'jobs': jobs,
+    }
+    return render(request, 'seeker/job_search.html', context)
+
+@login_required
+def job_detail(request, job_id):
+    
+    job = get_object_or_404(Job, id=job_id)
+    
+    has_applied = job.applications.filter(jobseeker=request.user).exists()
+    
+    context = {
+        'job': job,
+        'has_applied': has_applied,
+    }
+    
+    return render(request, 'seeker/job_detail.html', context)
+
+@login_required
+def apply_to_job(request, job_id):
+    if request.method != 'POST':
+        return redirect('seeker_job_detail', job_id=job_id)
+    
+    if not request.user.is_job_seeker():
+        return redirect('recruiter_dashboard')
+    
+    job = get_object_or_404(Job, id=job_id)
+    
+    try:
+        profile = request.user.jobseekerprofile
+    except JobSeekerProfile.DoesNotExist:
+        messages.error(request, "Please complete your profile before applying to jobs.")
+        return redirect('seeker_profile_create')
+    
+    if job.applications.filter(jobseeker=request.user).exists():
+        messages.warning(request, "You have already applied to this job.")
+        return redirect('seeker_job_detail', job_id=job_id)
+    
+    cover_letter = request.POST.get('cover_letter', '').strip()
+    
+    Application.objects.create(
+        job=job,
+        jobseeker=request.user,
+        cover_letter=cover_letter,
+    )
+    
+    if cover_letter:
+        messages.success(request, f"Successfully applied to {job.title} with your personalized note!")
+    else:
+        messages.success(request, f"Successfully applied to {job.title}!")
+    
+    return redirect('seeker_job_detail', job_id=job_id)
+
+@login_required
+def seeker_applications(request):
+
+    try:
+        profile = request.user.jobseekerprofile
+    except JobSeekerProfile.DoesNotExist:
+        messages.info(request, "Please complete your profile to view applications.")
+        return redirect('seeker_profile_create')
+    
+    applications = Application.objects.filter(jobseeker=request.user).select_related('job', 'job__recruiter').order_by('-created_at')
+    
+    context = {
+        'applications': applications,
+        'profile': profile,
+    }
+    return render(request, 'seeker/seeker_applications.html', context)
+  
+  
 def jobs_map(request):
     profile, _ = JobSeekerProfile.objects.get_or_create(user=request.user)
     center_lat = float(profile.location_lat) if profile.location_lat is not None else 33.7756

@@ -1,0 +1,108 @@
+{% extends "accounts/base.html" %}
+{% block title %}Search Candidates{% endblock %}
+{% block content %}
+<h2>Search Candidates</h2>
+<form method="get">
+    <h3>Basic Info</h3>
+    <div class="form-group">
+        <label for="id_headlines">Headlines</label>
+        {{ form.headlines }}
+    </div>
+    <div class="form-group">
+        <label for="id_skills">Skills</label>
+        {{ form.skills }}
+    </div>
+    <div class="form-group">
+        <label for="id_locations">Locations</label>
+        {{ form.locations }}
+    </div>
+    <div class="form-group">
+        <label for="id_projects">Projects (keywords)</label>
+        {{ form.projects }}
+    </div>
+    <h3>Education</h3>
+    <div class="form-group">
+        <label for="id_education_institutions">Education Institutions</label>
+        {{ form.education_institutions }}
+    </div>
+    <div class="form-group">
+        <label for="id_education_degrees">Degrees</label>
+        {{ form.education_degrees }}
+    </div>
+    <div class="form-group">
+        <label for="id_education_fields_of_study">Fields of Study</label>
+        {{ form.education_fields_of_study }}
+    </div>
+    <h3>Work Experience</h3>
+    <div class="form-group">
+        <label for="id_work_companies">Companies</label>
+        {{ form.work_companies }}
+    </div>
+    <div class="form-group">
+        <label for="id_work_positions">Positions</label>
+        {{ form.work_positions }}
+    </div>
+    <h3>Links</h3>
+    <div class="form-group">
+        <label for="id_link_titles">Link Titles</label>
+        {{ form.link_titles }}
+    </div>
+    <div class="form-group">
+        <label for="id_link_urls">Link URLs</label>
+        {{ form.link_urls }}
+    </div>
+    <button type="submit" class="btn btn-primary">Search</button>
+</form>
+{% if results is not None %}
+    <h3>Results:</h3>
+    {% if results %}
+        <ul style="list-style-type: none; padding: 0;">
+        {% for candidate in results %}
+            <li style="margin-bottom: 30px;">
+                <div style="background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); padding: 28px 24px;">
+                    <strong style="font-size: 1.5em; display: block; margin-bottom: 12px;">{{ candidate.user.username }}</strong>
+                    {% if candidate.headline %}
+                        <div style="margin-bottom: 10px;"><strong>Headlines:</strong> {{ candidate.headline }}</div>
+                    {% endif %}
+                    {% if candidate.skills %}
+                        <div style="margin-bottom: 10px;"><strong>Skills:</strong> {{ candidate.skills }}</div>
+                    {% endif %}
+                    {% if candidate.education.all %}
+                        <div style="margin-bottom: 10px;"><strong>Education:</strong>
+                            <ul style="margin: 8px 0 0 18px;">
+                            {% for edu in candidate.education.all %}
+                                <li style="margin-bottom: 6px;">{{ edu.degree }} at {{ edu.institution }}{% if edu.field_of_study %} ({{ edu.field_of_study }}){% endif %}</li>
+                            {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                    {% if candidate.work_experience.all %}
+                        <div style="margin-bottom: 10px;"><strong>Work Experience:</strong>
+                            <ul style="margin: 8px 0 0 18px;">
+                            {% for exp in candidate.work_experience.all %}
+                                <li style="margin-bottom: 6px;">{{ exp.position }} at {{ exp.company }}</li>
+                            {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                    {% if candidate.links.all %}
+                        <div style="margin-bottom: 4px;"><strong>Links:</strong>
+                            <ul style="margin: 8px 0 0 18px;">
+                            {% for link in candidate.links.all %}
+                                <li style="margin-bottom: 6px;">
+                                    <a href="{{ link.url }}" target="_blank">{{ link.title|default:link.url }}</a>
+                                    ({{ link.get_link_type_display }})
+                                </li>
+                            {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                </div>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No candidates found.</p>
+    {% endif %}
+{% endif %}
+{% endblock %}
