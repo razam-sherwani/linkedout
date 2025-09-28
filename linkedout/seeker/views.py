@@ -232,3 +232,15 @@ def seeker_applications(request):
         'profile': profile,
     }
     return render(request, 'seeker/seeker_applications.html', context)
+  
+  
+def jobs_map(request):
+    profile, _ = JobSeekerProfile.objects.get_or_create(user=request.user)
+    center_lat = float(profile.location_lat) if profile.location_lat is not None else 33.7756
+    center_lng = float(profile.location_lng) if profile.location_lng is not None else -84.3963
+
+    return render(request, 'seeker/jobs_map.html', {
+        'has_location': (profile.location_lat is not None and profile.location_lng is not None),
+        'center_lat': center_lat,
+        'center_lng': center_lng,
+    })
