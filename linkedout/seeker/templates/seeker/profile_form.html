@@ -35,7 +35,7 @@
     {{ education_formset.management_form }}
     <div id="education-forms">
         {% for form in education_formset %}
-            <div class="formset-form" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 4px;">
+            <div class="formset-form education-form" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 4px;">
                 {% if form.non_field_errors %}
                     <div class="text-danger">{{ form.non_field_errors }}</div>
                 {% endif %}
@@ -71,10 +71,12 @@
                     {{ form.description }}
                 </div>
 
+                <div style="margin-top: 10px;">
+                    <button type="button" class="btn btn-danger delete-education-btn" style="display: none;">Delete Education</button>
+                </div>
+
                 {% if form.DELETE %}
-                    <div style="margin-top: 10px;">
-                        {{ form.DELETE }} <label for="{{ form.DELETE.id_for_label }}">Delete this education</label>
-                    </div>
+                    <div style="display: none;">{{ form.DELETE }}</div>
                 {% endif %}
 
                 {% for hidden in form.hidden_fields %}
@@ -83,12 +85,13 @@
             </div>
         {% endfor %}
     </div>
+    <button type="button" id="add-education-btn" class="btn btn-secondary">Add Education</button>
 
     <h2>Work Experience</h2>
     {{ experience_formset.management_form }}
     <div id="experience-forms">
         {% for form in experience_formset %}
-            <div class="formset-form" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 4px;">
+            <div class="formset-form experience-form" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 4px;">
                 {% if form.non_field_errors %}
                     <div class="text-danger">{{ form.non_field_errors }}</div>
                 {% endif %}
@@ -123,10 +126,12 @@
                     {{ form.description }}
                 </div>
 
+                <div style="margin-top: 10px;">
+                    <button type="button" class="btn btn-danger delete-experience-btn" style="display: none;">Delete Work Experience</button>
+                </div>
+
                 {% if form.DELETE %}
-                    <div style="margin-top: 10px;">
-                        {{ form.DELETE }} <label for="{{ form.DELETE.id_for_label }}">Delete this experience</label>
-                    </div>
+                    <div style="display: none;">{{ form.DELETE }}</div>
                 {% endif %}
 
                 {% for hidden in form.hidden_fields %}
@@ -135,12 +140,13 @@
             </div>
         {% endfor %}
     </div>
+    <button type="button" id="add-experience-btn" class="btn btn-secondary">Add Work Experience</button>
 
     <h2>Links</h2>
     {{ links_formset.management_form }}
     <div id="links-forms">
         {% for form in links_formset %}
-            <div class="formset-form" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 4px;">
+            <div class="formset-form links-form" style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 4px;">
                 {% if form.non_field_errors %}
                     <div class="text-danger">{{ form.non_field_errors }}</div>
                 {% endif %}
@@ -160,10 +166,12 @@
                     </div>
                 </div>
 
+                <div style="margin-top: 10px;">
+                    <button type="button" class="btn btn-danger delete-links-btn" style="display: none;">Delete Link</button>
+                </div>
+
                 {% if form.DELETE %}
-                    <div style="margin-top: 10px;">
-                        {{ form.DELETE }} <label for="{{ form.DELETE.id_for_label }}">Delete this link</label>
-                    </div>
+                    <div style="display: none;">{{ form.DELETE }}</div>
                 {% endif %}
 
                 {% for hidden in form.hidden_fields %}
@@ -172,6 +180,7 @@
             </div>
         {% endfor %}
     </div>
+    <button type="button" id="add-links-btn" class="btn btn-secondary">Add Link</button>
 
     <div style="margin-top: 30px;">
         <button type="submit" class="btn btn-primary">Save Profile</button>
@@ -203,5 +212,220 @@ select {
     font-size: 12px;
     color: #6c757d;
 }
+
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    margin: 5px;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+    color: white;
+}
+
+.btn:hover {
+    opacity: 0.8;
+}
+
+#add-education-btn, #add-experience-btn, #add-links-btn {
+    margin-bottom: 20px;
+}
 </style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    // Function to add new form
+    function addForm(formsetPrefix, container, templateForm) {
+        const totalForms = document.querySelector(`#id_${formsetPrefix}-TOTAL_FORMS`);
+        const formCount = parseInt(totalForms.value);
+
+        // Clone the template form and update its field names and IDs
+        const newForm = templateForm.cloneNode(true);
+
+        // Update all field names and IDs in the cloned form
+        const inputs = newForm.querySelectorAll('input, select, textarea');
+        inputs.forEach(input => {
+            const name = input.getAttribute('name');
+            const id = input.getAttribute('id');
+            if (name) {
+                input.setAttribute('name', name.replace('__prefix__', formCount));
+            }
+            if (id) {
+                input.setAttribute('id', id.replace('__prefix__', formCount));
+            }
+            // Clear any existing values
+            if (input.type === 'checkbox') {
+                input.checked = false;
+            } else {
+                input.value = '';
+            }
+        });
+
+        // Update labels
+        const labels = newForm.querySelectorAll('label');
+        labels.forEach(label => {
+            const forAttr = label.getAttribute('for');
+            if (forAttr) {
+                label.setAttribute('for', forAttr.replace('__prefix__', formCount));
+            }
+        });
+
+        // Show delete button for new forms
+        const deleteBtn = newForm.querySelector(`[class*="delete-"]`);
+        if (deleteBtn) {
+            deleteBtn.style.display = 'inline-block';
+        }
+
+        // Add the new form to the container
+        container.appendChild(newForm);
+
+        // Update total forms count
+        totalForms.value = formCount + 1;
+
+        // Update delete button visibility for all forms
+        updateDeleteButtonVisibility(container.id);
+    }
+
+    // Function to create template forms
+    function createTemplateForm(existingForm) {
+        const template = existingForm.cloneNode(true);
+
+        // Update field names to use __prefix__
+        const inputs = template.querySelectorAll('input, select, textarea');
+        inputs.forEach(input => {
+            const name = input.getAttribute('name');
+            const id = input.getAttribute('id');
+            if (name && name.includes('-')) {
+                const parts = name.split('-');
+                if (parts.length >= 3) {
+                    parts[1] = '__prefix__';
+                    input.setAttribute('name', parts.join('-'));
+                }
+            }
+            if (id && id.includes('-')) {
+                const parts = id.split('-');
+                if (parts.length >= 3) {
+                    parts[1] = '__prefix__';
+                    input.setAttribute('id', parts.join('-'));
+                }
+            }
+        });
+
+        // Update labels
+        const labels = template.querySelectorAll('label');
+        labels.forEach(label => {
+            const forAttr = label.getAttribute('for');
+            if (forAttr && forAttr.includes('-')) {
+                const parts = forAttr.split('-');
+                if (parts.length >= 3) {
+                    parts[1] = '__prefix__';
+                    label.setAttribute('for', parts.join('-'));
+                }
+            }
+        });
+
+        return template;
+    }
+
+    // Function to delete form
+    function deleteForm(formElement, containerId) {
+        const deleteCheckbox = formElement.querySelector(`input[name*="DELETE"]`);
+        if (deleteCheckbox) {
+            deleteCheckbox.checked = true;
+        }
+        formElement.style.display = 'none';
+        updateDeleteButtonVisibility(containerId);
+    }
+
+    // Function to update delete button visibility
+    function updateDeleteButtonVisibility(containerId) {
+        const forms = document.querySelectorAll(`#${containerId} .formset-form:not([style*="display: none"])`);
+        const deleteButtons = document.querySelectorAll(`#${containerId} [class*="delete-"]`);
+
+        deleteButtons.forEach(btn => {
+            const parentForm = btn.closest('.formset-form');
+            if (parentForm && !parentForm.style.display.includes('none')) {
+                if (forms.length > 1) {
+                    btn.style.display = 'inline-block';
+                } else {
+                    btn.style.display = 'none';
+                }
+            }
+        });
+    }
+
+    // Get template forms from first form in each formset
+    const educationTemplate = document.querySelector('#education-forms .education-form');
+    const experienceTemplate = document.querySelector('#experience-forms .experience-form');
+    const linksTemplate = document.querySelector('#links-forms .links-form');
+
+    let educationFormTemplate, experienceFormTemplate, linksFormTemplate;
+
+    if (educationTemplate) {
+        educationFormTemplate = createTemplateForm(educationTemplate);
+    }
+    if (experienceTemplate) {
+        experienceFormTemplate = createTemplateForm(experienceTemplate);
+    }
+    if (linksTemplate) {
+        linksFormTemplate = createTemplateForm(linksTemplate);
+    }
+
+    // Add Education button
+    document.getElementById('add-education-btn').addEventListener('click', function() {
+        if (educationFormTemplate) {
+            const container = document.getElementById('education-forms');
+            addForm('education', container, educationFormTemplate);
+        }
+    });
+
+    // Add Experience button
+    document.getElementById('add-experience-btn').addEventListener('click', function() {
+        if (experienceFormTemplate) {
+            const container = document.getElementById('experience-forms');
+            addForm('work_experience', container, experienceFormTemplate);
+        }
+    });
+
+    // Add Links button
+    document.getElementById('add-links-btn').addEventListener('click', function() {
+        if (linksFormTemplate) {
+            const container = document.getElementById('links-forms');
+            addForm('links', container, linksFormTemplate);
+        }
+    });
+
+    // Delete button event listeners
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('delete-education-btn')) {
+            deleteForm(e.target.closest('.education-form'), 'education-forms');
+        } else if (e.target.classList.contains('delete-experience-btn')) {
+            deleteForm(e.target.closest('.experience-form'), 'experience-forms');
+        } else if (e.target.classList.contains('delete-links-btn')) {
+            deleteForm(e.target.closest('.links-form'), 'links-forms');
+        }
+    });
+
+    // Initial update of delete button visibility
+    updateDeleteButtonVisibility('education-forms');
+    updateDeleteButtonVisibility('experience-forms');
+    updateDeleteButtonVisibility('links-forms');
+});
+</script>
 {% endblock %}
