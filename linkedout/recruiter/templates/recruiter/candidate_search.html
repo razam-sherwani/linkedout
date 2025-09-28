@@ -56,46 +56,48 @@
 {% if results is not None %}
     <h3>Results:</h3>
     {% if results %}
-        <ul>
+        <ul style="list-style-type: none; padding: 0;">
         {% for candidate in results %}
             <li style="margin-bottom: 30px;">
-                <strong>{{ candidate.user.username }}</strong>
-                {% if candidate.headline %}
-                    <div><strong>Headlines:</strong> {{ candidate.headline }}</div>
-                {% endif %}
-                {% if candidate.skills %}
-                    <div><strong>Skills:</strong> {{ candidate.skills }}</div>
-                {% endif %}
-                {% if candidate.education.all %}
-                    <div><strong>Education:</strong>
-                        <ul>
-                        {% for edu in candidate.education.all %}
-                            <li>{{ edu.degree }} at {{ edu.institution }}{% if edu.field_of_study %} ({{ edu.field_of_study }}){% endif %}</li>
-                        {% endfor %}
-                        </ul>
-                    </div>
-                {% endif %}
-                {% if candidate.work_experience.all %}
-                    <div><strong>Work Experience:</strong>
-                        <ul>
-                        {% for exp in candidate.work_experience.all %}
-                            <li>{{ exp.position }} at {{ exp.company }}</li>
-                        {% endfor %}
-                        </ul>
-                    </div>
-                {% endif %}
-                {% if candidate.links.all %}
-                    <div><strong>Links:</strong>
-                        <ul>
-                        {% for link in candidate.links.all %}
-                            <li>
-                                <a href="{{ link.url }}" target="_blank">{{ link.title|default:link.url }}</a>
-                                ({{ link.get_link_type_display }})
-                            </li>
-                        {% endfor %}
-                        </ul>
-                    </div>
-                {% endif %}
+                <div style="background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); padding: 28px 24px;">
+                    <strong style="font-size: 1.5em; display: block; margin-bottom: 12px;">{{ candidate.user.username }}</strong>
+                    {% if candidate.headline %}
+                        <div style="margin-bottom: 10px;"><strong>Headlines:</strong> {{ candidate.headline }}</div>
+                    {% endif %}
+                    {% if candidate.skills %}
+                        <div style="margin-bottom: 10px;"><strong>Skills:</strong> {{ candidate.skills }}</div>
+                    {% endif %}
+                    {% if candidate.education.all %}
+                        <div style="margin-bottom: 10px;"><strong>Education:</strong>
+                            <ul style="margin: 8px 0 0 18px;">
+                            {% for edu in candidate.education.all %}
+                                <li style="margin-bottom: 6px;">{{ edu.degree }} at {{ edu.institution }}{% if edu.field_of_study %} ({{ edu.field_of_study }}){% endif %}</li>
+                            {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                    {% if candidate.work_experience.all %}
+                        <div style="margin-bottom: 10px;"><strong>Work Experience:</strong>
+                            <ul style="margin: 8px 0 0 18px;">
+                            {% for exp in candidate.work_experience.all %}
+                                <li style="margin-bottom: 6px;">{{ exp.position }} at {{ exp.company }}</li>
+                            {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                    {% if candidate.links.all %}
+                        <div style="margin-bottom: 4px;"><strong>Links:</strong>
+                            <ul style="margin: 8px 0 0 18px;">
+                            {% for link in candidate.links.all %}
+                                <li style="margin-bottom: 6px;">
+                                    <a href="{{ link.url }}" target="_blank">{{ link.title|default:link.url }}</a>
+                                    ({{ link.get_link_type_display }})
+                                </li>
+                            {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                </div>
             </li>
         {% endfor %}
         </ul>
