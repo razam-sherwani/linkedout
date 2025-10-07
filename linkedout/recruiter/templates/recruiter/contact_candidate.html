@@ -1,0 +1,45 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Contact Candidate - LinkedOut{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <h2>Contact Candidate</h2>
+    
+    <div style="background: #f8f9fa; padding: 20px; margin-bottom: 25px; border-radius: 6px; line-height: 1.8;">
+        <div style="margin-bottom: 10px;">
+            <strong>Candidate Username:</strong> {{ candidate.user.username }}<br>
+        </div>
+        <div style="margin-bottom: 10px;">
+            {% if candidate.headline %}
+                <strong>Headline:</strong> {{ candidate.headline }}<br>
+        </div>    
+        {% endif %}
+        <strong>Email Address:</strong> {{ candidate.user.email }}
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label for="subject">Subject:</label>
+            <input type="text" id="subject" name="subject" class="form-control" required 
+                   placeholder="e.g., Exciting Job Opportunity"
+                   style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label for="message">New Message:</label>
+            <textarea id="message" name="message" class="form-control" required 
+                      rows="5"
+                      placeholder="Contact the candidate..."
+                      style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;"></textarea>
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <button type="submit" class="btn btn-primary">Send Email</button>
+            <a href="{% url 'candidate_search' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

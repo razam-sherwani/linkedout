@@ -19,6 +19,7 @@ def dashboard(request):
     return render(request, 'seeker/dashboard.html', {'profile': profile})
 
 @login_required
+@seeker_required
 def profile_create(request):
 
     if hasattr(request.user, 'jobseekerprofile'):
@@ -72,8 +73,8 @@ def profile_create(request):
     })
 
 @login_required
+@seeker_required
 def profile_edit(request):
-
     profile = get_object_or_404(JobSeekerProfile, user=request.user)
 
     if request.method == 'POST':
@@ -106,19 +107,27 @@ def profile_edit(request):
     })
 
 @login_required
+@seeker_required
 def profile_view(request):
-
     try:
         profile = request.user.jobseekerprofile
     except JobSeekerProfile.DoesNotExist:
         messages.info(request, "Please complete your profile to view it.")
         return redirect('seeker_profile_create')
 
-    return render(request, 'seeker/profile_view.html', {'profile': profile})
+    raw_text = profile.messages_text.strip()
+    recruiter_messages = [m.strip() for m in raw_text.split('---') if m.strip()]
+    message_count = len(recruiter_messages)
+
+    return render(request, 'seeker/profile_view.html', {
+        'profile': profile,
+        'recruiter_messages': recruiter_messages,
+        'message_count': message_count,
+    })
 
 @login_required
+@seeker_required
 def job_search(request): 
-
     try: 
         profile = request.user.jobseekerprofile
     except JobSeekerProfile.DoesNotExist:
@@ -168,10 +177,9 @@ def job_search(request):
     return render(request, 'seeker/job_search.html', context)
 
 @login_required
+@seeker_required
 def job_detail(request, job_id):
-    
     job = get_object_or_404(Job, id=job_id)
-    
     has_applied = job.applications.filter(jobseeker=request.user).exists()
     
     context = {
@@ -182,12 +190,10 @@ def job_detail(request, job_id):
     return render(request, 'seeker/job_detail.html', context)
 
 @login_required
+@seeker_required
 def apply_to_job(request, job_id):
     if request.method != 'POST':
         return redirect('seeker_job_detail', job_id=job_id)
-    
-    if not request.user.is_job_seeker():
-        return redirect('recruiter_dashboard')
     
     job = get_object_or_404(Job, id=job_id)
     
@@ -213,12 +219,12 @@ def apply_to_job(request, job_id):
         messages.success(request, f"Successfully applied to {job.title} with your personalized note!")
     else:
         messages.success(request, f"Successfully applied to {job.title}!")
-    
+
     return redirect('seeker_job_detail', job_id=job_id)
 
 @login_required
+@seeker_required
 def seeker_applications(request):
-
     try:
         profile = request.user.jobseekerprofile
     except JobSeekerProfile.DoesNotExist:
@@ -233,7 +239,8 @@ def seeker_applications(request):
     }
     return render(request, 'seeker/seeker_applications.html', context)
   
-  
+@login_required
+@seeker_required
 def jobs_map(request):
     profile, _ = JobSeekerProfile.objects.get_or_create(user=request.user)
     center_lat = float(profile.location_lat) if profile.location_lat is not None else 33.7756

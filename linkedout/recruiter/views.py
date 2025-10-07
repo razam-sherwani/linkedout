@@ -7,6 +7,9 @@ from django.http import JsonResponse
 from common.utils import recruiter_required
 from .forms import JobForm, CandidateSearchForm
 from seeker.models import JobSeekerProfile
+from django.contrib import messages
+from django.core.mail import send_mail
+from django.conf import settings
 
 @login_required
 def dashboard(request):
@@ -139,3 +142,42 @@ def candidate_search(request):
         results = queryset.distinct()
     return render(request, 'recruiter/candidate_search.html', {'form': form, 'results': results})
 
+@login_required
+@recruiter_required
+def contact_candidate(request, candidate_id):
+    candidate = get_object_or_404(JobSeekerProfile, id=candidate_id)
+    
+    if request.method == 'POST':
+        subject = request.POST.get('subject', '').strip()
+        message = request.POST.get('message', '').strip()
+        
+        if not subject or not message:
+            messages.error(request, 'Subject and message are required.')
+            return redirect('contact_candidate', candidate_id=candidate_id)
+
+        full_message = f"{message}\n\n---\nSent by: {request.user.get_full_name() or request.user.username}\nFrom: LinkedOut Platform"
+         
+        try:
+            send_mail(
+                subject,
+                full_message,
+                settings.DEFAULT_FROM_EMAIL,
+                [candidate.user.email],
+                fail_silently=False,
+            )
+
+            candidate.messages_text += (
+                f"\n\nFrom: {request.user.username}\n"
+                f"Subject: {subject}\n"
+                f"Message: {message}\n---"
+            )
+            candidate.save()
+
+            messages.success(request, f'Message sent successfully to {candidate.user.username}!')
+            return redirect('candidate_search')
+
+        except Exception as e:
+            messages.error(request, f'Failed to send email: {e}')
+            return redirect('contact_candidate', candidate_id=candidate_id)
+
+    return render(request, 'recruiter/contact_candidate.html', {'candidate': candidate})
