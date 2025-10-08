@@ -106,6 +106,8 @@
       
         // Load dummy jobs
         fetch("{% static 'seeker/jobs_dummy.json' %}").then(r => r.json()).then(render);
+        // const csrftoken = getCookie('csrftoken');
+        // fetch("seeker/jobs_dummy.json").then(r => r.json()).then(render);
       
         radiusInput.addEventListener('input', () => {
           radiusMiles = Math.max(1, Number(radiusInput.value) || 1);
