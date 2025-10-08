@@ -23,7 +23,8 @@ class JobSeekerProfileForm(forms.ModelForm):
             'headline': forms.TextInput(attrs={'placeholder': 'e.g. Software Engineer | Full-Stack Developer'}),
             'location_lat' : forms.NumberInput(attrs={'step': '0.000001', 'placeholder': 'e.g. 33.7756'}),
             'location_lng' : forms.NumberInput(attrs={'step': '0.000001', 'placeholder': 'e.g. -84.3963'}),
-            'location_address': forms.TextInput(attrs={'placeholder': '123 Main St, Atlanta GA'}),
+            # user should never manually edit the address, it should only come from geocoding
+            'location_address': forms.TextInput(attrs={'placeholder': '123 Main St, Atlanta GA', 'disabled': True}),
         }
 
 class EducationForm(forms.ModelForm):
