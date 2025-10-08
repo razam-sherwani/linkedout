@@ -21,16 +21,8 @@
       {% endif %}
     </div>
 
-    <div class="form-group">
-      <label for="{{ form.location.id_for_label }}">{{ form.location.label }}</label>
-      {{ form.location }}
-      {% if form.location.errors %}
-        <div class="text-danger">{{ form.location.errors }}</div>
-      {% endif %}
-    </div>
-
     <!-- Include the same map picker partial -->
-    {% include 'accounts/location_picker.html' with location_lat=form.location_lat location_lng=form.location_lng %}
+    {% include 'accounts/location_picker.html' with location_lat=form.location_lat location_lng=form.location_lng location_address=form.location_address %}
 
     <div style="display: flex; gap: 10px;">
       <div class="form-group" style="flex: 1;">

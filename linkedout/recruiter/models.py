@@ -14,7 +14,7 @@ class Job(models.Model):
 
     location_lat = models.DecimalField(max_digits=9, decimal_places=6, blank=True)
     location_lng = models.DecimalField(max_digits=9, decimal_places=6, blank=True)
-    location = models.CharField(max_length=255)
+    location_address = models.CharField(max_length=255)
 
     salary_min = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     salary_max = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)

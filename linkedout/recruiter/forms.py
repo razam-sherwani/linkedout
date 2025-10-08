@@ -5,13 +5,13 @@ class JobForm(forms.ModelForm):
     class Meta:
         model = Job
         fields = [
-            'title', 'description', 'location_lat', 'location_lng', 'location',
+            'title', 'description', 'location_lat', 'location_lng', 'location_address',
             'salary_min', 'salary_max', 'remote', 'visa_sponsorship'
         ]
         labels = {
             'title': 'Job Title',
             'description': 'Description',
-            'location': 'Location (text)',
+            'location_address': 'Location (text)',
             'location_lat': 'Latitude',
             'location_lng': 'Longitude',
             'salary_min': 'Minimum Salary',
@@ -22,7 +22,8 @@ class JobForm(forms.ModelForm):
         widgets = {
             'title': forms.TextInput(attrs={'placeholder': 'e.g. Backend Engineer'}),
             'description': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Describe the job...'}),
-            'location': forms.TextInput(attrs={'placeholder': 'e.g. Atlanta, GA or Remote'}),
+            # see seeker/forms.py for why this is disabled
+            'location_address': forms.TextInput(attrs={'placeholder': 'e.g. Atlanta, GA or Remote', 'disabled': True}),
             'location_lat': forms.NumberInput(attrs={'step': '0.000001', 'placeholder': 'e.g. 33.7756'}),
             'location_lng': forms.NumberInput(attrs={'step': '0.000001', 'placeholder': 'e.g. -84.3963'}),
             'salary_min': forms.NumberInput(attrs={'placeholder': 'e.g. 70000'}),
