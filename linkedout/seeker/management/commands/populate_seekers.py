@@ -1,6 +1,8 @@
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
 from seeker.models import JobSeekerProfile, Education, WorkExperience, ProfileLink
+from common import utils
+
 import random
 
 class Command(BaseCommand):
@@ -48,11 +50,17 @@ class Command(BaseCommand):
             if created:
                 user.set_password("testpassword")
                 user.save()
+
+
+            loc = utils.gen_fake_location()
             profile, _ = JobSeekerProfile.objects.get_or_create(
                 user=user,
                 defaults={
                     "headline": headlines[i],
-                    "skills": skills_list[i]
+                    "skills": skills_list[i],
+                    "location_address": loc.address,
+                    "location_lat": loc.latitude,
+                    "location_lng": loc.longitude,
                 }
             )
             # Add education
@@ -82,4 +90,6 @@ class Command(BaseCommand):
                 url=f"https://example.com/{username}",
                 title=f"{username}'s profile"
             )
+            self.stdout.write(self.style.SUCCESS(f"populated data for {username}"))
+
         self.stdout.write(self.style.SUCCESS("Successfully populated 10 example job seeker users and profiles."))

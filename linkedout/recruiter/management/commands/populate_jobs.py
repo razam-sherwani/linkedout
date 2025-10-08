@@ -2,6 +2,8 @@ from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
 from recruiter.models import Job
 from decimal import Decimal
+from common import utils
+
 import random
 
 class Command(BaseCommand):
@@ -46,16 +48,20 @@ class Command(BaseCommand):
 
         # Create jobs
         for i in range(20):
+            loc = utils.gen_fake_location()
             Job.objects.create(
                 title=random.choice(job_titles),
                 recruiter=random.choice(recruiters),
                 description=random.choice(descriptions),
-                location=random.choice(locations),
+                location_address=loc.address,
+                location_lat=loc.latitude,
+                location_lng=loc.longitude,
                 salary_min=Decimal(random.randint(60000, 90000)),
                 salary_max=Decimal(random.randint(100000, 150000)),
                 remote=random.choice([True, False]),
                 visa_sponsorship=random.choice([True, False]),
             )
+            self.stdout.write(self.style.SUCCESS(f"populated data for job {i}"))
 
         self.stdout.write(
             self.style.SUCCESS("Successfully populated recruiters and 20 example job postings.")
