@@ -23,19 +23,6 @@ class Command(BaseCommand):
             "Full Stack Engineer",
         ]
 
-        locations = [
-            "San Francisco, CA",
-            "New York, NY",
-            "Seattle, WA",
-            "Austin, TX",
-            "Boston, MA",
-            "Chicago, IL",
-            "Atlanta, GA",
-            "Remote",
-            "London, UK",
-            "Berlin, Germany",
-        ]
-
         descriptions = [
             "We are looking for a passionate engineer to join our team.",
             "Exciting opportunity to work with cutting-edge technologies.",
