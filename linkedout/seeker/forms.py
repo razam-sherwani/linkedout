@@ -24,7 +24,7 @@ class JobSeekerProfileForm(forms.ModelForm):
             'location_lat' : forms.NumberInput(attrs={'step': '0.000001', 'placeholder': 'e.g. 33.7756'}),
             'location_lng' : forms.NumberInput(attrs={'step': '0.000001', 'placeholder': 'e.g. -84.3963'}),
             # user should never manually edit the address, it should only come from geocoding
-            'location_address': forms.TextInput(attrs={'placeholder': '123 Main St, Atlanta GA', 'disabled': True}),
+            'location_address': forms.TextInput(attrs={'placeholder': '123 Main St, Atlanta GA', 'readonly': True}),
         }
 
 class EducationForm(forms.ModelForm):

@@ -22,8 +22,8 @@ class JobForm(forms.ModelForm):
         widgets = {
             'title': forms.TextInput(attrs={'placeholder': 'e.g. Backend Engineer'}),
             'description': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Describe the job...'}),
-            # see seeker/forms.py for why this is disabled
-            'location_address': forms.TextInput(attrs={'placeholder': 'e.g. Atlanta, GA or Remote', 'disabled': True}),
+            # see seeker/forms.py for why this is readonly
+            'location_address': forms.TextInput(attrs={'placeholder': 'e.g. Atlanta, GA or Remote', 'readonly': True}),
             'location_lat': forms.NumberInput(attrs={'step': '0.000001', 'placeholder': 'e.g. 33.7756'}),
             'location_lng': forms.NumberInput(attrs={'step': '0.000001', 'placeholder': 'e.g. -84.3963'}),
             'salary_min': forms.NumberInput(attrs={'placeholder': 'e.g. 70000'}),
