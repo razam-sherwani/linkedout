@@ -6,7 +6,6 @@
 
 
 <!-- Leaflet + Geocoder -->
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 <h1>{{ title }}</h1>
 
 <form method="post">
@@ -186,26 +185,7 @@
     </div>
     <button type="button" id="add-links-btn" class="btn btn-secondary">Add Link</button>
 
-
-    <h2>Location</h2>
-
-    <!-- Search box for geocoding (press Enter to trigger search) -->
-    <input id="searchBox" type="text" placeholder="Search for a location" class="form-control mb-2">
-
-    <!-- Map container -->
-    <div id="map" style="height: 400px; margin-bottom: 10px;"></div>
-
-    <!-- Lat/Lng hidden fields (still bound to the form) -->
-    <div class="form-group" style="display:none;">
-        {{ form.location_lat }}
-        {{ form.location_lng }}
-    </div>
-
-    <!-- Address field -->
-    <div class="form-group">
-        <label for="{{ form.location_address.id_for_label }}">Address</label>
-        {{ form.location_address }}
-    </div>
+    {% include 'accounts/location_picker.html' with location_lat=form.location_lat location_lng=form.location_lng location_address=form.location_address %}
 
 
     <div style="margin-top: 30px;">
@@ -273,76 +253,6 @@ select {
 }
 </style>
 
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        let latInput = document.getElementById("id_location_lat");
-        let lngInput = document.getElementById("id_location_lng");
-        let addressInput = document.getElementById("id_location_address");
-
-        // Default coords (Atlanta) if blank
-        let defaultLat = latInput.value || 33.7756;
-        let defaultLng = lngInput.value || -84.3963;
-
-        let map = L.map("map").setView([defaultLat, defaultLng], 13);
-
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        }).addTo(map);
-
-        let marker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(map);
-
-        function updateLatLng(lat, lng) {
-            latInput.value = lat.toFixed(6);
-            lngInput.value = lng.toFixed(6);
-        }
-
-        function updateAddress(lat, lng) {
-            fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`)
-                .then(res => res.json())
-                .then(data => {
-                    if (data && data.display_name) {
-                        addressInput.value = data.display_name;
-                    }
-                })
-                .catch(err => console.error("Reverse geocoding failed:", err));
-        }
-
-        // Update on marker drag
-        marker.on("dragend", function () {
-            let pos = marker.getLatLng();
-            updateLatLng(pos.lat, pos.lng);
-            updateAddress(pos.lat, pos.lng);
-        });
-
-        // Geocode on Enter in search box
-        let searchBox = document.getElementById("searchBox");
-        searchBox.addEventListener("keydown", function (e) {
-            if (e.key === "Enter") {
-                e.preventDefault();
-                let query = searchBox.value;
-                if (!query) return;
-
-                fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`)
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.length > 0) {
-                            let place = data[0];
-                            let lat = parseFloat(place.lat);
-                            let lon = parseFloat(place.lon);
-
-                            map.setView([lat, lon], 13);
-                            marker.setLatLng([lat, lon]);
-                            updateLatLng(lat, lon);
-                            addressInput.value = place.display_name;
-                        } else {
-                            alert("Address not found. Try again.");
-                        }
-                    })
-                    .catch(err => console.error("Geocoding failed:", err));
-            }
-        });
-    });
-</script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
