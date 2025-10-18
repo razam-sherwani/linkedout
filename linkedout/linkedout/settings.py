@@ -32,7 +32,11 @@ ALLOWED_HOSTS = []
 
 # STATIC_URL = "static/"
 # https://help.pythonanywhere.com/pages/DjangoStaticFiles
-STATIC_ROOT = os.path.join(BASE_DIR, "static")
+STATIC_URL = "/static/"
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, "static"),   # source static files (your files)
+]
+STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")  # collectstatic target
 
 
 INSTALLED_APPS = [
