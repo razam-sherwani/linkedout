@@ -1,9 +1,91 @@
 {% extends "accounts/base.html" %}
 {% block content %}
   <h2>{% if form.instance.pk %}Edit{% else %}Create{% endif %} Job</h2>
+
   <form method="post">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save</button>
+
+    <div class="form-group">
+      <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+      {{ form.title }}
+      {% if form.title.errors %}
+        <div class="text-danger">{{ form.title.errors }}</div>
+      {% endif %}
+    </div>
+
+    <div class="form-group">
+      <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+      {{ form.description }}
+      {% if form.description.errors %}
+        <div class="text-danger">{{ form.description.errors }}</div>
+      {% endif %}
+    </div>
+
+    <!-- Include the same map picker partial -->
+    {% include 'accounts/location_picker.html' with location_lat=form.location_lat location_lng=form.location_lng location_address=form.location_address %}
+
+    <div style="display: flex; gap: 10px;">
+      <div class="form-group" style="flex: 1;">
+        <label for="{{ form.salary_min.id_for_label }}">{{ form.salary_min.label }}</label>
+        {{ form.salary_min }}
+        {% if form.salary_min.errors %}
+          <div class="text-danger">{{ form.salary_min.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group" style="flex: 1;">
+        <label for="{{ form.salary_max.id_for_label }}">{{ form.salary_max.label }}</label>
+        {{ form.salary_max }}
+        {% if form.salary_max.errors %}
+          <div class="text-danger">{{ form.salary_max.errors }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-check">
+      {{ form.remote }} <label for="{{ form.remote.id_for_label }}">{{ form.remote.label }}</label>
+      {% if form.remote.errors %}
+        <div class="text-danger">{{ form.remote.errors }}</div>
+      {% endif %}
+    </div>
+
+    <div class="form-check">
+      {{ form.visa_sponsorship }} <label for="{{ form.visa_sponsorship.id_for_label }}">{{ form.visa_sponsorship.label }}</label>
+      {% if form.visa_sponsorship.errors %}
+        <div class="text-danger">{{ form.visa_sponsorship.errors }}</div>
+      {% endif %}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
   </form>
+
+  <style>
+    textarea, select, input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    .form-check {
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      margin-top: 15px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+
+    .text-danger {
+      color: #dc3545;
+      font-size: 14px;
+    }
+  </style>
 {% endblock %}

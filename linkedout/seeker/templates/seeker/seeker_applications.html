@@ -85,7 +85,7 @@
                         </a>
                     </h3>
                     <p style="margin: 5px 0; color: #666;">
-                        {{ application.job.recruiter.get_full_name|default:application.job.recruiter.username }} • {{ application.job.location }}
+                        {{ application.job.recruiter.get_full_name|default:application.job.recruiter.username }} • {{ application.job.location_address }}
                     </p>
                 </div>
                 <span class="status-{{ application.status }}">{{ application.get_status_display }}</span>

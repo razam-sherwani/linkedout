@@ -5,6 +5,8 @@ from django.contrib import messages
 from django.db.models import Q
 from recruiter.models import Job, Application
 from django.db import transaction
+from django.http import JsonResponse
+
 from .models import JobSeekerProfile
 from .forms import JobSeekerProfileForm, EducationFormSet, WorkExperienceFormSet, ProfileLinkFormSet, JobSearchForm
 
@@ -251,3 +253,10 @@ def jobs_map(request):
         'center_lat': center_lat,
         'center_lng': center_lng,
     })
+
+@login_required
+def jobs_json(request):
+
+    jobs = list(Job.objects.values())
+
+    return JsonResponse(jobs, safe=False)
