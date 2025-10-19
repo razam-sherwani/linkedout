@@ -37,21 +37,26 @@
                             </div>
                         {% endif %}
                     {% else %}
-                        <div class="mb-4">
-                            <p class="text-muted fst-italic">
+                        <div class="mb-3">
+                            <strong><i class="bi bi-briefcase"></i> Headline:</strong>
+                            <span class="text-muted fst-italic">
                                 <i class="bi bi-lock"></i> Headline is private
-                            </p>
+                            </span>
                         </div>
                     {% endif %}
 
                     <!-- Contact Information -->
                     {% if is_owner or show_contact_info %}
                         <div class="mb-3">
-                            <strong><i class="bi bi-envelope"></i> Email:</strong> {{ profile.user.email }}
+                            <strong><i class="bi bi-envelope"></i> Email:</strong> 
+                            <span>{{ profile.user.email }}</span>
                         </div>
                     {% else %}
-                        <div class="mb-3 text-muted fst-italic">
-                            <i class="bi bi-lock"></i> Contact information is private
+                        <div class="mb-3">
+                            <strong><i class="bi bi-envelope"></i> Email:</strong>
+                            <span class="text-muted fst-italic">
+                                <i class="bi bi-lock"></i> Contact information is private
+                            </span>
                         </div>
                     {% endif %}
 
@@ -59,12 +64,16 @@
                     {% if is_owner or show_location %}
                         {% if profile.location_address %}
                             <div class="mb-3">
-                                <strong><i class="bi bi-geo-alt"></i> Location:</strong> {{ profile.location_address }}
+                                <strong><i class="bi bi-geo-alt"></i> Location:</strong> 
+                                <span>{{ profile.location_address }}</span>
                             </div>
                         {% endif %}
                     {% else %}
-                        <div class="mb-3 text-muted fst-italic">
-                            <i class="bi bi-lock"></i> Location is private
+                        <div class="mb-3">
+                            <strong><i class="bi bi-geo-alt"></i> Location:</strong>
+                            <span class="text-muted fst-italic">
+                                <i class="bi bi-lock"></i> Location is private
+                            </span>
                         </div>
                     {% endif %}
                 </div>
@@ -235,6 +244,28 @@
     
     .gap-2 {
         gap: 0.5rem !important;
+    }
+    
+    strong {
+        font-weight: 700 !important;
+        color: #212529;
+    }
+    
+    .card-body strong {
+        font-weight: 700 !important;
+    }
+    
+    .card-body .bi {
+        font-weight: normal;
+    }
+    
+    h4.mb-0, h5 {
+        font-weight: 600;
+        color: #343a40;
+    }
+    
+    .card-body p {
+        margin-bottom: 0.5rem;
     }
 </style>
 {% endblock %}
