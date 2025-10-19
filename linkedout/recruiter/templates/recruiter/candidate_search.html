@@ -60,14 +60,19 @@
         {% for candidate in results %}
             <li style="margin-bottom: 30px;">
                 <div style="background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); padding: 28px 24px;">
-                    <strong style="font-size: 1.5em; display: block; margin-bottom: 12px;">{{ candidate.user.username }}</strong>
-                    {% if candidate.headline %}
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                        <strong style="font-size: 1.5em;">{{ candidate.user.username }}</strong>
+                        <a href="{% url 'seeker_public_profile' username=candidate.user.username %}" class="btn btn-primary btn-sm" style="text-decoration: none; padding: 6px 12px; border-radius: 4px; background-color: #007bff; color: white;">
+                            View Full Profile
+                        </a>
+                    </div>
+                    {% if candidate.show_headline and candidate.headline %}
                         <div style="margin-bottom: 10px;"><strong>Headlines:</strong> {{ candidate.headline }}</div>
                     {% endif %}
-                    {% if candidate.skills %}
+                    {% if candidate.show_skills and candidate.skills %}
                         <div style="margin-bottom: 10px;"><strong>Skills:</strong> {{ candidate.skills }}</div>
                     {% endif %}
-                    {% if candidate.education.all %}
+                    {% if candidate.show_education and candidate.education.all %}
                         <div style="margin-bottom: 10px;"><strong>Education:</strong>
                             <ul style="margin: 8px 0 0 18px;">
                             {% for edu in candidate.education.all %}
@@ -76,7 +81,7 @@
                             </ul>
                         </div>
                     {% endif %}
-                    {% if candidate.work_experience.all %}
+                    {% if candidate.show_work_experience and candidate.work_experience.all %}
                         <div style="margin-bottom: 10px;"><strong>Work Experience:</strong>
                             <ul style="margin: 8px 0 0 18px;">
                             {% for exp in candidate.work_experience.all %}
@@ -85,7 +90,7 @@
                             </ul>
                         </div>
                     {% endif %}
-                    {% if candidate.links.all %}
+                    {% if candidate.show_links and candidate.links.all %}
                         <div style="margin-bottom: 4px;"><strong>Links:</strong>
                             <ul style="margin: 8px 0 0 18px;">
                             {% for link in candidate.links.all %}

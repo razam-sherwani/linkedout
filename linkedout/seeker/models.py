@@ -13,6 +13,15 @@ class JobSeekerProfile(models.Model):
     location_lng = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     location_address = models.CharField(max_length=255, blank=True)
 
+    # Privacy Settings
+    show_headline = models.BooleanField(default=True, help_text="Show headline to recruiters")
+    show_skills = models.BooleanField(default=True, help_text="Show skills to recruiters")
+    show_education = models.BooleanField(default=True, help_text="Show education to recruiters")
+    show_work_experience = models.BooleanField(default=True, help_text="Show work experience to recruiters")
+    show_links = models.BooleanField(default=True, help_text="Show profile links to recruiters")
+    show_location = models.BooleanField(default=True, help_text="Show location to recruiters")
+    show_contact_info = models.BooleanField(default=True, help_text="Show contact information to recruiters")
+
     def has_location(self) -> bool:
         return self.location_lat is not None and self.location_lng is not None
 
