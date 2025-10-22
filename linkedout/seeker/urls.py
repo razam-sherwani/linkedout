@@ -12,6 +12,9 @@ urlpatterns = [
     path('my-applications/', views.seeker_applications, name='seeker_applications'),
     path('jobs/map/', views.jobs_map, name='seeker_jobs_map'),
     path('jobs/json/', views.jobs_json, name='seeker_jobs_json'),
+<<<<<<< HEAD
     path('recommendations/', views.job_recommendations, name='job_recommendations'),
+=======
+>>>>>>> 693425b94cc7c60a198e759c7017a248b713a233
 
 ]

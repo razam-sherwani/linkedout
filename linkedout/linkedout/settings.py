@@ -9,7 +9,7 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
-
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -30,6 +30,15 @@ ALLOWED_HOSTS = []
 
 # Application definition
 
+# STATIC_URL = "static/"
+# https://help.pythonanywhere.com/pages/DjangoStaticFiles
+STATIC_URL = "/static/"
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, "static"),   # source static files (your files)
+]
+STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")  # collectstatic target
+
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -41,6 +50,7 @@ INSTALLED_APPS = [
     "accounts",
     "recruiter",
     "seeker",
+    "import_export",
 ]
 
 MIDDLEWARE = [
