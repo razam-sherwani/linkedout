@@ -26,6 +26,12 @@
       margin: .25rem 0;
       border-radius: .375rem;
     }
+    /* Status-specific header colors */
+    .status-applied { background-color: #6c757d; color: white; }
+    .status-review { background-color: #007bff; color: white; }
+    .status-interview { background-color: #ffc107; color: #212529; }
+    .status-offer { background-color: #28a745; color: white; }
+    .status-closed { background-color: #dc3545; color: white; }
   </style>
 </head>
 <body class="bg-light" data-job-id="{{ job.id }}">
@@ -34,9 +40,9 @@
 
     <div class="row g-3" id="kanban-board">
       {% for status in statuses %}
-      <div class="col-12 col-md-4">
+      <div class="col-12 col-md-6 col-lg">
         <div class="card h-100">
-          <div class="card-header d-flex justify-content-between align-items-center" data-status="{{ status }}">
+          <div class="card-header d-flex justify-content-between align-items-center status-{{ status }}" data-status="{{ status }}">
             <strong class="mb-0">{{ status|title }}</strong>
           </div>
           <div class="card-body kanban-column" data-status="{{ status }}">
