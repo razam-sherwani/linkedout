@@ -5,9 +5,33 @@ class JobForm(forms.ModelForm):
     class Meta:
         model = Job
         fields = [
-            'title', 'description', 'location',
+            'title', 'description', 'location_lat', 'location_lng', 'location_address',
             'salary_min', 'salary_max', 'remote', 'visa_sponsorship'
         ]
+        labels = {
+            'title': 'Job Title',
+            'description': 'Description',
+            'location_address': 'Location (text)',
+            'location_lat': 'Latitude',
+            'location_lng': 'Longitude',
+            'salary_min': 'Minimum Salary',
+            'salary_max': 'Maximum Salary',
+            'remote': 'Remote Option',
+            'visa_sponsorship': 'Visa Sponsorship Available'
+        }
+        widgets = {
+            'title': forms.TextInput(attrs={'placeholder': 'e.g. Backend Engineer'}),
+            'description': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Describe the job...'}),
+            # see seeker/forms.py for why this is readonly
+            'location_address': forms.TextInput(attrs={'placeholder': 'e.g. Atlanta, GA or Remote', 'readonly': True}),
+            'location_lat': forms.NumberInput(attrs={'step': '0.000001', 'placeholder': 'e.g. 33.7756'}),
+            'location_lng': forms.NumberInput(attrs={'step': '0.000001', 'placeholder': 'e.g. -84.3963'}),
+            'salary_min': forms.NumberInput(attrs={'placeholder': 'e.g. 70000'}),
+            'salary_max': forms.NumberInput(attrs={'placeholder': 'e.g. 120000'}),
+            'remote': forms.CheckboxInput(),
+            'visa_sponsorship': forms.CheckboxInput(),
+        }
+
 
 class CandidateSearchForm(forms.Form):
     headlines = forms.CharField(required=False, label="Headlines")

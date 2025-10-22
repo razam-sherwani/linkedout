@@ -5,6 +5,9 @@ from django.contrib import messages
 from django.db.models import Q
 from recruiter.models import Job, Application
 from django.db import transaction
+from django.http import JsonResponse
+from django.urls import reverse
+
 from .models import JobSeekerProfile
 from .forms import JobSeekerProfileForm, EducationFormSet, WorkExperienceFormSet, ProfileLinkFormSet, JobSearchForm
 
@@ -157,7 +160,7 @@ def job_search(request):
             jobs = jobs.filter(description__icontains=skills)
 
         if location:
-            jobs = jobs.filter(location__icontains=location)
+            jobs = jobs.filter(location_address__icontains=location)
         
         if salary_min:
             jobs = jobs.filter(
@@ -205,8 +208,12 @@ def apply_to_job(request, job_id):
     
     if job.applications.filter(jobseeker=request.user).exists():
         messages.warning(request, "You have already applied to this job.")
+        from_page = request.GET.get('from', '')
+        if from_page == 'recommendations':
+            return redirect(f"{reverse('seeker_job_detail', args=[job_id])}?from=recommendations")
         return redirect('seeker_job_detail', job_id=job_id)
     
+
     cover_letter = request.POST.get('cover_letter', '').strip()
     
     Application.objects.create(
@@ -220,7 +227,11 @@ def apply_to_job(request, job_id):
     else:
         messages.success(request, f"Successfully applied to {job.title}!")
 
+    from_page = request.GET.get('from', '')
+    if from_page == 'recommendations':
+        return redirect(f"{reverse('seeker_job_detail', args=[job_id])}?from=recommendations")
     return redirect('seeker_job_detail', job_id=job_id)
+
 
 @login_required
 @seeker_required
@@ -251,3 +262,64 @@ def jobs_map(request):
         'center_lat': center_lat,
         'center_lng': center_lng,
     })
+
+@login_required
+def jobs_json(request):
+
+    jobs = list(Job.objects.values())
+
+    return JsonResponse(jobs, safe=False)
+
+@login_required
+@seeker_required
+def job_recommendations(request):
+    try:
+        profile = request.user.jobseekerprofile
+    except JobSeekerProfile.DoesNotExist:
+        messages.info(request, "Please complete your profile to get recommendations.")
+        return redirect('seeker_profile_create')
+    
+    # Get jobs not already applied to
+    user_applied_job_ids = Application.objects.filter(jobseeker=request.user).values_list('job_id', flat=True)
+    available_jobs = Job.objects.exclude(id__in=user_applied_job_ids).order_by('-created_at')
+    
+    # Calculate match scores
+    recommended_jobs = []
+    user_skills = set(skill.strip().lower() for skill in profile.skills.split(',') if skill.strip())
+    
+    for job in available_jobs:
+        score = 0
+        
+        job_text = f"{job.title} {job.description}".lower()
+        skill_matches = sum(1 for skill in user_skills if skill in job_text)
+        if user_skills:
+            score += (skill_matches / len(user_skills)) * 60
+        
+        for education in profile.education.all():
+            if education.field_of_study.lower() in job_text:
+                score += 10
+            if education.degree.lower() in job_text:
+                score += 10
+        
+        for experience in profile.work_experience.all():
+            if experience.position.lower() in job_text:
+                score += 10
+            if experience.company.lower() in job_text:
+                score += 10
+        
+        if score > 0:
+            recommended_jobs.append({
+                'job': job,
+                'score': min(score, 100),  # Cap at 100%
+                'skill_matches': skill_matches
+            })
+    
+    recommended_jobs.sort(key=lambda x: x['score'], reverse=True)
+    
+    top_recommendations = recommended_jobs[:10]
+    
+    context = {
+        'recommendations': top_recommendations,
+        'profile': profile,
+    }
+    return render(request, 'seeker/job_recommendations.html', context)

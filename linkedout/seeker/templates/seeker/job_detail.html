@@ -239,7 +239,7 @@
             <div class="job-meta">
                 <div class="meta-item">
                     <span class="meta-label">Location:</span>
-                    <span class="meta-value">{{ job.location }}</span>
+                    <span class="meta-value">{{ job.location_address }}</span>
                 </div>
                 <div class="meta-item">
                     <span class="meta-label">Posted:</span>
@@ -280,7 +280,7 @@
                     <h4 class="mb-3">Apply for this Position</h4>
                     
                     <div class="quick-apply-container">
-                        <form method="post" action="{% url 'apply_to_job' job.id %}" id="quickApplyForm">
+                        <form method="post" action="{% url 'apply_to_job' job.id %}{% if request.GET.from %}?from={{ request.GET.from }}{% endif %}" id="quickApplyForm">
                             {% csrf_token %}
                             <input type="hidden" name="cover_letter" id="hiddenCoverLetter" value="">
                             <button type="submit" class="btn-quick-apply" id="quickApplyBtn">
@@ -329,7 +329,11 @@
     </div>
     
     <div class="text-center">
-        <a href="{% url 'job_search' %}" class="btn-secondary">← Back to Job Search</a>
+        {% if request.GET.from == 'recommendations' %}
+            <a href="{% url 'job_recommendations' %}" class="btn-secondary">← Back to Job Recommendations</a>
+        {% else %}
+            <a href="{% url 'job_search' %}" class="btn-secondary">← Back to Job Search</a>
+        {% endif %}
     </div>
 </div>
 

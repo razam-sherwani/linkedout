@@ -1,0 +1,74 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Job Recommendations - LinkedOut{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto; padding: 20px;">
+    <h2>Recommended Jobs for You</h2>
+    <p style="color: #666; margin-bottom: 20px;">
+        Based on your skills and profile, we found {{ recommendations|length }} jobs that match your experience.
+    </p>
+    
+    {% if recommendations %}
+        {% for item in recommendations %}
+        <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 4px; background: white;">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div style="flex: 1;">
+                    <h3 style="margin: 0 0 10px 0;">
+                        <a href="{% url 'seeker_job_detail' item.job.id %}" style="color: #007bff; text-decoration: none;">
+                            {{ item.job.title }}
+                        </a>
+                    </h3>
+                    <p style="color: #666; margin: 5px 0;">
+                        {{ item.job.recruiter.get_full_name|default:item.job.recruiter.username }} • {{ item.job.location }}
+                    </p>
+                    <p style="margin: 10px 0;">{{ item.job.description|truncatewords:30 }}</p>
+                    
+                    {% if item.job.salary_min or item.job.salary_max %}
+                    <p style="color: #28a745; font-weight: bold; margin: 10px 0;">
+                        {% if item.job.salary_min and item.job.salary_max %}
+                            ${{ item.job.salary_min|floatformat:0 }} - ${{ item.job.salary_max|floatformat:0 }}
+                        {% elif item.job.salary_min %}
+                            ${{ item.job.salary_min|floatformat:0 }}+
+                        {% endif %}
+                    </p>
+                    {% endif %}
+                </div>
+                
+                <div style="text-align: right; margin-left: 20px;">
+                    <div style="background: #28a745; color: white; padding: 8px 12px; border-radius: 20px; font-size: 14px; font-weight: bold; margin-bottom: 10px;">
+                        {{ item.score|floatformat:0 }}% Match
+                    </div>
+                    <p style="color: #666; font-size: 12px; margin: 5px 0;">
+                        {{ item.skill_matches }} skill{{ item.skill_matches|pluralize }} match
+                    </p>
+                </div>
+            </div>
+            
+            <div style="margin-top: 15px;">
+                <a href="{% url 'seeker_job_detail' item.job.id %}?from=recommendations" class="btn btn-primary btn-sm">View Details</a>
+                <form method="post" action="{% url 'apply_to_job' item.job.id %}?from=recommendations" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success btn-sm">Quick Apply</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div style="text-align: center; padding: 40px; color: #666;">
+            <h3>No Recommendations Yet</h3>
+            <p>We couldn't find any jobs matching your profile. Try:</p>
+            <ul style="list-style: none; padding: 0;">
+                <li>• Adding more skills to your profile</li>
+                <li>• Checking back later for new postings</li>
+                <li>• Browsing all available jobs</li>
+            </ul>
+            <a href="{% url 'job_search' %}" class="btn btn-primary">Browse All Jobs</a>
+        </div>
+    {% endif %}
+    
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="{% url 'seeker_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

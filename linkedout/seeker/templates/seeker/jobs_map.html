@@ -72,13 +72,13 @@
           markers = [];
         }
       
-        function render(jobs) {
+        function render(job_models) {
           clearMarkers();
           if (circle) map.removeLayer(circle);
           circle = L.circle(CENTER, { radius: radiusMiles * 1609.34 }).addTo(map);
       
-          const enriched = jobs
-            .map(j => ({ ...j, distance: dMiles(CENTER[0], CENTER[1], j.lat, j.lng) }))
+          const enriched = job_models
+            .map(j => ({ ...j, distance: dMiles(CENTER[0], CENTER[1], j.location_lat, j.location_lng) }))
             .filter(j => j.distance <= radiusMiles)
             .sort((a, b) => a.distance - b.distance);
       
@@ -87,17 +87,16 @@
           enriched.forEach(j => {
             const li = document.createElement('li');
             li.innerHTML = `<div style="font-weight:600">${j.title}</div>
-                            <div>${j.company} — ${j.city}</div>
+                            <div>${j.address}</div>
                             <div class="small">${j.distance.toFixed(1)} mi away</div>`;
             listEl.appendChild(li);
       
-            const m = L.marker([j.lat, j.lng]).addTo(map).bindPopup(
+            const m = L.marker([j.location_lat, j.location_lng]).addTo(map).bindPopup(
               `<div style="line-height:1.2">
                  <div style="font-weight:700">${j.title}</div>
-                 <div>${j.company}</div>
-                 <div class="small">${j.city}</div>
+                 <div class="small">${j.location_address}</div>
                  <div class="small" style="margin-top:6px">${j.distance.toFixed(1)} miles away</div>
-                 <a href="/jobs/${j.id}" style="display:inline-block;margin-top:6px">View</a>
+                 <a href="/seeker/jobs/${j.id}" style="display:inline-block;margin-top:6px">View</a>
                </div>`
             );
             markers.push(m);
@@ -105,11 +104,11 @@
         }
       
         // Load dummy jobs
-        fetch("{% static 'seeker/jobs_dummy.json' %}").then(r => r.json()).then(render);
+        fetch("/seeker/jobs/json").then(r => r.json()).then(render);
       
         radiusInput.addEventListener('input', () => {
           radiusMiles = Math.max(1, Number(radiusInput.value) || 1);
-          fetch("{% static 'seeker/jobs_dummy.json' %}").then(r => r.json()).then(render);
+          fetch("/seeker/jobs/json").then(r => r.json()).then(render);
         });
       
         document.getElementById('useBrowser').addEventListener('click', () => {

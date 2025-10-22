@@ -251,7 +251,7 @@
                     </h5>
                     
                     <p class="text-muted mb-2">
-                        {{ job.recruiter.get_full_name|default:job.recruiter.username }} • {{ job.location }}
+                        {{ job.recruiter.get_full_name|default:job.recruiter.username }} • {{ job.location_address }}
                         {% if job.remote %}
                             <span class="badge bg-info ms-2">Remote Available</span>
                         {% endif %}
