@@ -6,10 +6,7 @@ from django.db.models import Q
 from recruiter.models import Job, Application
 from django.db import transaction
 from django.http import JsonResponse
-<<<<<<< HEAD
 from django.urls import reverse
-=======
->>>>>>> 693425b94cc7c60a198e759c7017a248b713a233
 
 from .models import JobSeekerProfile
 from .forms import JobSeekerProfileForm, EducationFormSet, WorkExperienceFormSet, ProfileLinkFormSet, JobSearchForm
@@ -235,12 +232,6 @@ def apply_to_job(request, job_id):
         return redirect(f"{reverse('seeker_job_detail', args=[job_id])}?from=recommendations")
     return redirect('seeker_job_detail', job_id=job_id)
 
-<<<<<<< HEAD
-=======
-@login_required
-@seeker_required
-def seeker_applications(request):
->>>>>>> 693425b94cc7c60a198e759c7017a248b713a233
 
 @login_required
 @seeker_required
@@ -277,7 +268,6 @@ def jobs_json(request):
 
     jobs = list(Job.objects.values())
 
-<<<<<<< HEAD
     return JsonResponse(jobs, safe=False)
 
 @login_required
@@ -305,24 +295,29 @@ def job_recommendations(request):
         if user_skills:
             score += (skill_matches / len(user_skills)) * 60
         
+        education_score = 0
         for education in profile.education.all():
             if education.field_of_study.lower() in job_text:
-                score += 10
+                education_score += 10
             if education.degree.lower() in job_text:
-                score += 10
+                education_score += 10
+        score += min(education_score, 20)
         
+        experience_score = 0
         for experience in profile.work_experience.all():
             if experience.position.lower() in job_text:
-                score += 10
+                experience_score += 10
             if experience.company.lower() in job_text:
-                score += 10
-        
+                experience_score += 10
+        score += min(experience_score, 20) 
+
         if score > 0:
             recommended_jobs.append({
                 'job': job,
-                'score': min(score, 100),  # Cap at 100%
+                'score': min(score, 100),
                 'skill_matches': skill_matches
             })
+        
     
     recommended_jobs.sort(key=lambda x: x['score'], reverse=True)
     
@@ -333,6 +328,3 @@ def job_recommendations(request):
         'profile': profile,
     }
     return render(request, 'seeker/job_recommendations.html', context)
-=======
-    return JsonResponse(jobs, safe=False)
->>>>>>> 693425b94cc7c60a198e759c7017a248b713a233
