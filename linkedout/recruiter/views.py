@@ -3,9 +3,9 @@ import json
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import Job, Application
-from django.http import JsonResponse
+from django.http import JsonResponse, Http404
 from common.utils import recruiter_required
-from .forms import JobForm, CandidateSearchForm
+from .forms import JobForm, CandidateSearchForm, JobLocationForm
 from seeker.models import JobSeekerProfile
 
 @login_required
@@ -139,3 +139,25 @@ def candidate_search(request):
         results = queryset.distinct()
     return render(request, 'recruiter/candidate_search.html', {'form': form, 'results': results})
 
+@login_required
+@recruiter_required
+def job_location_edit(request, pk: int):
+    job = get_object_or_404(Job, pk=pk, recruiter=request.user)
+    if request.method == "POST":
+        form = JobLocationForm(request.POST, instance=job)
+        if form.is_valid():
+            form.save()
+            return redirect('my_jobs')
+    else:
+        form = JobLocationForm(instance=job)
+    return render(request, "recruiter/job_location_edit.html", {"form": form, "job": job})
+
+def job_coords_json(request, pk: int):
+    job = get_object_or_404(Job, pk=pk)
+    return JsonResponse({
+        "latitude": float(job.location_lat) if job.location_lat is not None else None,
+        "longitude": float(job.location_lng) if job.location_lng is not None else None,
+        "address": job.location_address or "",
+        "title": job.title,
+        "remote": job.remote,
+    })

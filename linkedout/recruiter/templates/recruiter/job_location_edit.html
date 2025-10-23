@@ -1,0 +1,74 @@
+{% extends "accounts/base.html" %}
+{% block content %}
+<h2>Set Office Location for {{ job.title }}</h2>
+
+<form method="post">
+  {% csrf_token %}
+  <div class="form-group">
+    <label for="id_location_address">Office address (optional but recommended)</label>
+    {{ form.location_address }}
+  </div>
+
+  {{ form.location_lat }} {{ form.location_lng }}
+
+  <div id="map" style="height: 360px; margin-top: 12px;"></div>
+  <p style="margin-top:8px;">Drag the marker to the office location, then click <b>Save location</b>.</p>
+
+  <button type="submit" class="btn btn-primary">Save location</button>
+  <a href="{% url 'my_jobs' %}" class="btn btn-secondary">Cancel</a>
+</form>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+<script>
+  const latInput = document.getElementById("id_location_lat");
+  const lngInput = document.getElementById("id_location_lng");
+  const addrInput = document.getElementById("id_location_address");
+
+  const startLat = parseFloat(latInput.value || "33.7756");
+  const startLng = parseFloat(lngInput.value || "-84.3963");
+
+  const map = L.map('map').setView(
+    [startLat, startLng],
+    (latInput.value && lngInput.value) ? 14 : 12
+  );
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '&copy; OpenStreetMap'
+  }).addTo(map);
+
+  const marker = L.marker([startLat, startLng], { draggable: true }).addTo(map);
+
+  function setLatLngFields(lat, lng) {
+    latInput.value = Number(lat).toFixed(6);
+    lngInput.value = Number(lng).toFixed(6);
+  }
+
+  async function reverseGeocode(lat, lng) {
+    try {
+      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`;
+      const res = await fetch(url, { headers: { 'Accept-Language': 'en' }});
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.display_name && addrInput) {
+        addrInput.value = data.display_name;
+      }
+    } catch (_) {
+    }
+  }
+
+  async function onDragEnd(e) {
+    const p = e.target.getLatLng();
+    setLatLngFields(p.lat, p.lng);
+    await reverseGeocode(p.lat, p.lng);
+  }
+
+  marker.on('dragend', onDragEnd);
+
+  setLatLngFields(startLat, startLng);
+  if (!addrInput.value) {
+    reverseGeocode(startLat, startLng);
+  }
+</script>
+{% endblock %}

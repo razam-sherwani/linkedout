@@ -17,12 +17,17 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path, include
+from accounts import views as account_views
 
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path('', include('home.urls')),
     path('accounts/', include('accounts.urls')),
+    path('recruiter/', include('recruiter.urls')),
+    path('seeker/', include('seeker.urls')),
+    path("", include("recruiter.urls")),
+    path('dashboard/', account_views.dashboard_redirect, name='dashboard_redirect'),
     path('recruiter/', include('recruiter.urls')),
     path('seeker/', include('seeker.urls')),
 ]

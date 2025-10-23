@@ -269,7 +269,36 @@
                 <h3 class="mb-3">Job Description</h3>
                 <div style="white-space: pre-wrap; line-height: 1.6;">{{ job.description }}</div>
             </div>
-            
+
+            {% if job.location_lat and job.location_lng and not job.remote %}
+                <h3 class="mb-3">Office Location</h3>
+                <div id="job-map" style="height: 300px; border-radius: 8px; overflow: hidden; margin-bottom: 1.5rem;"></div>
+
+                <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+                <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+                <script>
+                    (function () {
+                        const el = document.getElementById('job-map');
+                        if (!el) return;
+                    
+                        fetch("{% url 'job_coords_json' job.pk %}")
+                            .then(r => r.json())
+                            .then(d => {
+                                if (!d || !d.latitude || !d.longitude) return;
+
+                                const map = L.map('job-map').setView([d.latitude, d.longitude], 14);
+                                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                                    maxZoom: 19, attribution: '&copy; OpenStreetMap'
+                                }).addTo(map);
+
+                                L.marker([d.latitude, d.longitude]).addTo(map)
+                                .bindPopup(d.address || "Office location");
+                            })
+                            .catch(() => {});
+                    })();
+                </script>
+            {% endif %}
+
             {% if has_applied %}
                 <div class="already-applied">
                     <h5 class="mb-2">✓ Application Submitted</h5>

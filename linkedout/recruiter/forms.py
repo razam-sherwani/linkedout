@@ -45,3 +45,24 @@ class CandidateSearchForm(forms.Form):
     link_urls = forms.CharField(required=False, label="Link URLs")
     locations = forms.CharField(required=False, label="Locations")
     projects = forms.CharField(required=False, label="Projects (keywords)")
+
+class JobLocationForm(forms.ModelForm):
+    class Meta:
+        model = Job
+        fields = ["location_address", "location_lat", "location_lng"]
+        widgets = {
+            "location_address": forms.TextInput(attrs={
+                "placeholder": "Office address (optional, will auto-fill from map)"
+            }),
+            "location_lat": forms.HiddenInput(),
+            "location_lng": forms.HiddenInput(),
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        addr = cleaned.get("location_address")
+        lat = cleaned.get("location_lat")
+        lng = cleaned.get("location_lng")
+        if addr and (lat is None or lng is None):
+            raise forms.ValidationError("Please drag the map pin to set coordinates.")
+        return cleaned
