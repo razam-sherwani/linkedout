@@ -14,3 +14,11 @@
 - always activate the virtual environment before running comments
 - Don't use `pip install <library>`, instead use `uv add`
 
+
+
+## Deployment notes
+
+- need to run `python manage.py collectstatic` (for import/export)
+
+
+
