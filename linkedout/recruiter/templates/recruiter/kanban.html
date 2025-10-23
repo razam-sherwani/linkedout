@@ -38,6 +38,13 @@
   <div class="container py-4">
     <h1 class="mb-4">Kanban: {{ job.title }}</h1>
 
+    <!-- Back button -->
+    <div class="mb-3">
+      <a href="{% url 'my_jobs' %}" class="btn btn-secondary btn-sm" aria-label="Back to My Jobs">
+        ← Back to My Jobs
+      </a>
+    </div>
+
     <div class="row g-3" id="kanban-board">
       {% for status in statuses %}
       <div class="col-12 col-md-6 col-lg">
