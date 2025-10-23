@@ -174,11 +174,13 @@ def job_detail(request, job_id):
     
     job = get_object_or_404(Job, id=job_id)
     
-    has_applied = job.applications.filter(jobseeker=request.user).exists()
+    application = job.applications.filter(jobseeker=request.user).first()
+    has_applied = application is not None
     
     context = {
         'job': job,
         'has_applied': has_applied,
+        'application': application,
     }
     
     return render(request, 'seeker/job_detail.html', context)

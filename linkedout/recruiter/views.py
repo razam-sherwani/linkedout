@@ -55,7 +55,7 @@ def my_jobs(request):
 def job_kanban(request, job_id):
     job = get_object_or_404(Job, id=job_id, recruiter=request.user)
 
-    statuses = ["applied", "accepted", "rejected"]
+    statuses = ["applied", "review", "interview", "offer", "closed"]
 
     applications_by_status = {
         status: job.applications.filter(status=status) for status in statuses
