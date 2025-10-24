@@ -102,6 +102,9 @@
                             </ul>
                         </div>
                     {% endif %}
+                    <a href="{% url 'contact_candidate' candidate.id %}" class="btn btn-primary btn-sm">
+                            Contact Candidate
+                    </a>
                 </div>
             </li>
         {% endfor %}

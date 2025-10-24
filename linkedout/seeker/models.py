@@ -5,6 +5,7 @@ class JobSeekerProfile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     headline = models.CharField(max_length=200, blank=True)
     skills = models.TextField(blank=True, help_text="Comma-separated list of skills")
+    messages_text = models.TextField(blank=True, default="")
 
     def __str__(self):
         return f"{self.user.username}'s Profile"

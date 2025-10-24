@@ -42,7 +42,9 @@ class Command(BaseCommand):
 
         for i in range(10):
             username = f"seeker{i+1}"
-            email = f"{username}@example.com"
+            # email = f"{username}@example.com"
+            # hardcode all seekers to have demoer's email
+            email = f"dairavefons+{username}@gmail.com"
             user, created = User.objects.get_or_create(
                 username=username,
                 defaults={"email": email, "user_type": "JOB_SEEKER"}
