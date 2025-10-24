@@ -130,3 +130,44 @@ class JobSearchForm(forms.Form):
             'class': 'form-check-input'
         })
     )
+
+
+class PrivacySettingsForm(forms.ModelForm):
+    class Meta:
+        model = JobSeekerProfile
+        fields = [
+            'show_headline',
+            'show_skills',
+            'show_education',
+            'show_work_experience',
+            'show_links',
+            'show_location',
+            'show_contact_info',
+        ]
+        labels = {
+            'show_headline': 'Show Headline',
+            'show_skills': 'Show Skills',
+            'show_education': 'Show Education',
+            'show_work_experience': 'Show Work Experience',
+            'show_links': 'Show Profile Links',
+            'show_location': 'Show Location',
+            'show_contact_info': 'Show Contact Information',
+        }
+        widgets = {
+            'show_headline': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'show_skills': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'show_education': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'show_work_experience': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'show_links': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'show_location': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'show_contact_info': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+        help_texts = {
+            'show_headline': 'Allow recruiters to see your professional headline',
+            'show_skills': 'Allow recruiters to see your skills',
+            'show_education': 'Allow recruiters to see your education history',
+            'show_work_experience': 'Allow recruiters to see your work experience',
+            'show_links': 'Allow recruiters to see your external profile links',
+            'show_location': 'Allow recruiters to see your location',
+            'show_contact_info': 'Allow recruiters to see your email and contact information',
+        }

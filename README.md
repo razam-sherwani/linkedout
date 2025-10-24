@@ -19,6 +19,6 @@
 ## Deployment notes
 
 - need to run `python manage.py collectstatic` (for import/export)
-
+- need to edit .env with email creds and select 
 
 

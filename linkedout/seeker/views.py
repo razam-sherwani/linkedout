@@ -6,10 +6,14 @@ from django.db.models import Q
 from recruiter.models import Job, Application
 from django.db import transaction
 from django.http import JsonResponse
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 
 from .models import JobSeekerProfile
-from .forms import JobSeekerProfileForm, EducationFormSet, WorkExperienceFormSet, ProfileLinkFormSet, JobSearchForm
+from .forms import JobSeekerProfileForm, EducationFormSet, WorkExperienceFormSet, ProfileLinkFormSet, JobSearchForm, PrivacySettingsForm
+
+User = get_user_model()
+
 
 @login_required
 def dashboard(request):
@@ -183,11 +187,13 @@ def job_search(request):
 @seeker_required
 def job_detail(request, job_id):
     job = get_object_or_404(Job, id=job_id)
-    has_applied = job.applications.filter(jobseeker=request.user).exists()
+    application = job.applications.filter(jobseeker=request.user).first()
+    has_applied = application is not None
     
     context = {
         'job': job,
         'has_applied': has_applied,
+        'application': application,
     }
     
     return render(request, 'seeker/job_detail.html', context)
@@ -269,6 +275,68 @@ def jobs_json(request):
     jobs = list(Job.objects.values())
 
     return JsonResponse(jobs, safe=False)
+
+
+@login_required
+def privacy_settings(request):
+    """View for job seekers to manage their profile privacy settings"""
+    try:
+        profile = request.user.jobseekerprofile
+    except JobSeekerProfile.DoesNotExist:
+        messages.info(request, "Please complete your profile first.")
+        return redirect('seeker_profile_create')
+    
+    if request.method == 'POST':
+        form = PrivacySettingsForm(request.POST, instance=profile)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Privacy settings updated successfully!')
+            return redirect('seeker_privacy_settings')
+    else:
+        form = PrivacySettingsForm(instance=profile)
+    
+    return render(request, 'seeker/privacy_settings.html', {
+        'form': form,
+        'profile': profile
+    })
+
+
+def public_profile_view(request, username):
+    """View for recruiters to see job seeker profiles with privacy settings applied"""
+    user = get_object_or_404(User, username=username)
+    
+    try:
+        profile = user.jobseekerprofile
+    except JobSeekerProfile.DoesNotExist:
+        messages.error(request, "This user does not have a job seeker profile.")
+        return redirect('candidate_search')
+    
+    # Check if the viewing user is a recruiter
+    is_recruiter = request.user.is_authenticated and request.user.is_recruiter()
+    is_owner = request.user.is_authenticated and request.user == user
+    
+    # If owner is viewing, show everything
+    if is_owner:
+        context = {
+            'profile': profile,
+            'is_owner': True,
+            'show_all': True,
+        }
+    else:
+        # Apply privacy settings for recruiters
+        context = {
+            'profile': profile,
+            'is_owner': False,
+            'show_headline': profile.show_headline,
+            'show_skills': profile.show_skills,
+            'show_education': profile.show_education,
+            'show_work_experience': profile.show_work_experience,
+            'show_links': profile.show_links,
+            'show_location': profile.show_location,
+            'show_contact_info': profile.show_contact_info,
+        }
+    
+    return render(request, 'seeker/public_profile_view.html', context)
 
 @login_required
 @seeker_required

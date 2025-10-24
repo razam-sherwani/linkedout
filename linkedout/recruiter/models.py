@@ -30,8 +30,10 @@ class Job(models.Model):
 class Application(models.Model):
     STATUS_CHOICES = [
         ("applied", "Applied"),
-        ("accepted", "Accepted"),
-        ("rejected", "Rejected"),
+        ("review", "Review"),
+        ("interview", "Interview"),
+        ("offer", "Offer"),
+        ("closed", "Closed"),
     ]
 
     job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name="applications")
@@ -41,7 +43,7 @@ class Application(models.Model):
         related_name="applications"
     )
     cover_letter = models.TextField()
-    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="applied")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="applied")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
