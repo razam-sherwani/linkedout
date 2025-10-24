@@ -1,0 +1,217 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Privacy Settings{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">
+                        <i class="bi bi-shield-lock"></i> Profile Privacy Settings
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        <strong style="font-size: 1.1rem;">Control your visibility:</strong> 
+                        <span style="font-size: 1rem;">Choose what information recruiters can see when they view your profile.</span>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <div class="mb-4">
+                            <h4 class="mb-4 text-primary border-bottom pb-3">
+                                <i class="bi bi-eye"></i> Control Your Profile Visibility
+                            </h4>
+                            
+                            <div class="privacy-options">
+                                <!-- Basic Information -->
+                                <div class="privacy-section mb-4">
+                                    <h5 class="text-secondary mb-3">
+                                        <i class="bi bi-person-badge"></i> Basic Information
+                                    </h5>
+                                    
+                                    <div class="privacy-item">
+                                        <div class="form-check">
+                                            {{ form.show_headline }}
+                                            <label class="form-check-label" for="{{ form.show_headline.id_for_label }}">
+                                                <strong>{{ form.show_headline.label }}</strong>
+                                                <div class="form-text">{{ form.show_headline.help_text }}</div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="privacy-item">
+                                        <div class="form-check">
+                                            {{ form.show_skills }}
+                                            <label class="form-check-label" for="{{ form.show_skills.id_for_label }}">
+                                                <strong>{{ form.show_skills.label }}</strong>
+                                                <div class="form-text">{{ form.show_skills.help_text }}</div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Professional Background -->
+                                <div class="privacy-section mb-4">
+                                    <h5 class="text-secondary mb-3">
+                                        <i class="bi bi-briefcase"></i> Professional Background
+                                    </h5>
+                                    
+                                    <div class="privacy-item">
+                                        <div class="form-check">
+                                            {{ form.show_education }}
+                                            <label class="form-check-label" for="{{ form.show_education.id_for_label }}">
+                                                <strong>{{ form.show_education.label }}</strong>
+                                                <div class="form-text">{{ form.show_education.help_text }}</div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="privacy-item">
+                                        <div class="form-check">
+                                            {{ form.show_work_experience }}
+                                            <label class="form-check-label" for="{{ form.show_work_experience.id_for_label }}">
+                                                <strong>{{ form.show_work_experience.label }}</strong>
+                                                <div class="form-text">{{ form.show_work_experience.help_text }}</div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Additional Information -->
+                                <div class="privacy-section mb-4">
+                                    <h5 class="text-secondary mb-3">
+                                        <i class="bi bi-info-circle"></i> Additional Information
+                                    </h5>
+                                    
+                                    <div class="privacy-item">
+                                        <div class="form-check">
+                                            {{ form.show_links }}
+                                            <label class="form-check-label" for="{{ form.show_links.id_for_label }}">
+                                                <strong>{{ form.show_links.label }}</strong>
+                                                <div class="form-text">{{ form.show_links.help_text }}</div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="privacy-item">
+                                        <div class="form-check">
+                                            {{ form.show_location }}
+                                            <label class="form-check-label" for="{{ form.show_location.id_for_label }}">
+                                                <strong>{{ form.show_location.label }}</strong>
+                                                <div class="form-text">{{ form.show_location.help_text }}</div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="privacy-item">
+                                        <div class="form-check">
+                                            {{ form.show_contact_info }}
+                                            <label class="form-check-label" for="{{ form.show_contact_info.id_for_label }}">
+                                                <strong>{{ form.show_contact_info.label }}</strong>
+                                                <div class="form-text">{{ form.show_contact_info.help_text }}</div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-save"></i> Save Privacy Settings
+                            </button>
+                            <a href="{% url 'seeker_profile_view' %}" class="btn btn-secondary btn-lg">
+                                <i class="bi bi-arrow-left"></i> Back to Profile
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-check-input {
+        width: 1.75em;
+        height: 1.75em;
+        margin-top: 0.125em;
+        cursor: pointer;
+    }
+    
+    .form-check-label {
+        cursor: pointer;
+        margin-left: 0.75rem;
+        font-size: 1.1rem;
+    }
+    
+    .form-check-label strong {
+        font-size: 1.15rem;
+    }
+    
+    .privacy-section {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.75rem;
+        border-left: 5px solid #007bff;
+    }
+    
+    .privacy-section h5 {
+        font-weight: 600;
+        margin-bottom: 1.25rem;
+        font-size: 1.35rem;
+    }
+    
+    .privacy-item {
+        background-color: white;
+        border-radius: 6px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        border: 1px solid #dee2e6;
+        transition: all 0.2s;
+    }
+    
+    .privacy-item:hover {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border-color: #007bff;
+    }
+    
+    .privacy-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .form-text {
+        font-size: 0.95rem;
+        color: #6c757d;
+        margin-top: 0.35rem;
+        margin-left: 0.75rem;
+    }
+    
+    .bi {
+        margin-right: 0.5rem;
+    }
+    
+    .alert {
+        font-size: 1rem;
+    }
+    
+    h2 {
+        font-size: 1.75rem;
+    }
+    
+    h4 {
+        font-size: 1.5rem;
+    }
+</style>
+{% endblock %}
