@@ -32,6 +32,15 @@
     .status-interview { background-color: #ffc107; color: #212529; }
     .status-offer { background-color: #28a745; color: white; }
     .status-closed { background-color: #dc3545; color: white; }
+    /* Kanban card styling */
+    .kanban-item a {
+      color: #0d6efd;
+      font-weight: 600;
+    }
+    .kanban-item a:hover {
+      color: #0a58ca;
+      text-decoration: underline !important;
+    }
   </style>
 </head>
 <body class="bg-light" data-job-id="{{ job.id }}">
@@ -57,11 +66,24 @@
               {% for app in applications_by_status|get_item:status %}
                 <div class="card mb-2 kanban-item" draggable="true" data-id="{{ app.id }}">
                   <div class="card-body py-2 px-3">
-                    <div class="d-flex justify-content-between">
-                      <div>
-                        {{ app.jobseeker.get_full_name }}
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div class="flex-grow-1">
+                        <a href="{% url 'seeker_public_profile' app.jobseeker.username %}" 
+                           class="text-decoration-none fw-bold" 
+                           target="_blank"
+                           onclick="event.stopPropagation();">
+                          {{ app.jobseeker.get_full_name|default:app.jobseeker.username }}
+                        </a>
+                        {% if app.jobseeker.jobseekerprofile and app.jobseeker.jobseekerprofile.show_headline and app.jobseeker.jobseekerprofile.headline %}
+                          <br>
+                          <small class="text-muted">{{ app.jobseeker.jobseekerprofile.headline|truncatechars:50 }}</small>
+                        {% endif %}
+                        {% if app.jobseeker.jobseekerprofile and app.jobseeker.jobseekerprofile.show_location and app.jobseeker.jobseekerprofile.location_address %}
+                          <br>
+                          <small class="text-muted">📍 {{ app.jobseeker.jobseekerprofile.location_address|truncatechars:30 }}</small>
+                        {% endif %}
                         <br>
-                        <small>{{ app.cover_letter|truncatechars:50 }}</small>
+                        <small class="text-secondary fst-italic">{{ app.cover_letter|truncatechars:50 }}</small>
                       </div>
                     </div>
                   </div>
