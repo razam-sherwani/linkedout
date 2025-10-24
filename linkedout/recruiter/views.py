@@ -58,7 +58,7 @@ def my_jobs(request):
 def job_kanban(request, job_id):
     job = get_object_or_404(Job, id=job_id, recruiter=request.user)
 
-    statuses = ["applied", "accepted", "rejected"]
+    statuses = ["applied", "review", "interview", "offer", "closed"]
 
     applications_by_status = {
         status: job.applications.filter(status=status) for status in statuses
@@ -118,27 +118,27 @@ def candidate_search(request):
 
         queryset = JobSeekerProfile.objects.all()
         if headlines:
-            queryset = queryset.filter(headline__icontains=headlines)
+            queryset = queryset.filter(headline__icontains=headlines, show_headline=True)
         if skills:
-            queryset = queryset.filter(skills__icontains=skills)
+            queryset = queryset.filter(skills__icontains=skills, show_skills=True)
         if education_institutions:
-            queryset = queryset.filter(education__institution__icontains=education_institutions)
+            queryset = queryset.filter(education__institution__icontains=education_institutions, show_education=True)
         if education_degrees:
-            queryset = queryset.filter(education__degree__icontains=education_degrees)
+            queryset = queryset.filter(education__degree__icontains=education_degrees, show_education=True)
         if education_fields_of_study:
-            queryset = queryset.filter(education__field_of_study__icontains=education_fields_of_study)
+            queryset = queryset.filter(education__field_of_study__icontains=education_fields_of_study, show_education=True)
         if work_companies:
-            queryset = queryset.filter(work_experience__company__icontains=work_companies)
+            queryset = queryset.filter(work_experience__company__icontains=work_companies, show_work_experience=True)
         if work_positions:
-            queryset = queryset.filter(work_experience__position__icontains=work_positions)
+            queryset = queryset.filter(work_experience__position__icontains=work_positions, show_work_experience=True)
         if link_titles:
-            queryset = queryset.filter(links__title__icontains=link_titles)
+            queryset = queryset.filter(links__title__icontains=link_titles, show_links=True)
         if link_urls:
-            queryset = queryset.filter(links__url__icontains=link_urls)
+            queryset = queryset.filter(links__url__icontains=link_urls, show_links=True)
         if locations:
-            queryset = queryset.filter(headline__icontains=locations)
+            queryset = queryset.filter(headline__icontains=locations, show_location=True)
         if projects:
-            queryset = queryset.filter(headline__icontains=projects)
+            queryset = queryset.filter(headline__icontains=projects, show_headline=True)
         results = queryset.distinct()
     return render(request, 'recruiter/candidate_search.html', {'form': form, 'results': results})
 

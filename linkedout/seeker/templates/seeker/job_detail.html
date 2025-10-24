@@ -198,10 +198,71 @@
     .already-applied {
         background: #d1ecf1;
         color: #0c5460;
-        padding: 1rem;
+        padding: 1.5rem;
         border-radius: 8px;
         border-left: 4px solid #17a2b8;
         margin-top: 2rem;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 14px;
+        margin-top: 10px;
+    }
+    
+    .status-applied {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .status-review {
+        background: #007bff;
+        color: white;
+    }
+    
+    .status-interview {
+        background: #ffc107;
+        color: #212529;
+    }
+    
+    .status-offer {
+        background: #28a745;
+        color: white;
+    }
+    
+    .status-closed {
+        background: #dc3545;
+        color: white;
+    }
+    
+    .status-timeline {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #ccc;
+    }
+    
+    .timeline-step {
+        display: inline-block;
+        padding: 5px 10px;
+        margin-right: 5px;
+        font-size: 12px;
+        border-radius: 4px;
+        background: #e9ecef;
+        color: #6c757d;
+    }
+    
+    .timeline-step.active {
+        background: #007bff;
+        color: white;
+        font-weight: 600;
+    }
+    
+    .timeline-step.completed {
+        background: #28a745;
+        color: white;
     }
     
     .apply-hint {
@@ -273,7 +334,24 @@
             {% if has_applied %}
                 <div class="already-applied">
                     <h5 class="mb-2">✓ Application Submitted</h5>
-                    <p class="mb-0">You have already applied to this position. Your application is being reviewed by the recruiter.</p>
+                    <p class="mb-2">You applied to this position on {{ application.created_at|date:"M d, Y" }}</p>
+                    <p class="mb-0"><strong>Current Status:</strong> 
+                        <span class="status-badge status-{{ application.status }}">
+                            {{ application.get_status_display }}
+                        </span>
+                    </p>
+                    
+                    <div class="status-timeline">
+                        <div class="timeline-step {% if application.status == 'applied' %}active{% elif application.status == 'review' or application.status == 'interview' or application.status == 'offer' %}completed{% endif %}">Applied</div>
+                        <span>→</span>
+                        <div class="timeline-step {% if application.status == 'review' %}active{% elif application.status == 'interview' or application.status == 'offer' %}completed{% endif %}">Review</div>
+                        <span>→</span>
+                        <div class="timeline-step {% if application.status == 'interview' %}active{% elif application.status == 'offer' %}completed{% endif %}">Interview</div>
+                        <span>→</span>
+                        <div class="timeline-step {% if application.status == 'offer' %}active{% endif %}">Offer</div>
+                        <span>→</span>
+                        <div class="timeline-step {% if application.status == 'closed' %}active{% endif %}">Closed</div>
+                    </div>
                 </div>
             {% else %}
                 <div class="application-section">
