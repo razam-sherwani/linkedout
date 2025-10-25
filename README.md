@@ -18,7 +18,7 @@
 
 ## Deployment steps
 
-1. Clone the repo (or pull)
+1. Clone the repo (or pull) via the mirror
 2. Run `uv sync`
 3. run `python manage.py collectstatic` (for import/export)
 4. Rename `.env.example` to `.env` and supply email creds (see below section)
