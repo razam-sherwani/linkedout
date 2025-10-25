@@ -22,6 +22,7 @@
 2. Run `uv sync`
 3. run `python manage.py collectstatic` (for import/export)
 4. Rename `.env.example` to `.env` and supply email creds (see below section)
+5. delete `db.sqlite3`
 5. run `python manage.py migrate`
 6. run `python manage.py populate_seekers`
 7. run `python manage.py populate_jobs`
