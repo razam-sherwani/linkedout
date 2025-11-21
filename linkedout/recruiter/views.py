@@ -181,3 +181,68 @@ def contact_candidate(request, candidate_id):
             return redirect('contact_candidate', candidate_id=candidate_id)
 
     return render(request, 'recruiter/contact_candidate.html', {'candidate': candidate})
+
+
+
+@login_required
+@recruiter_required
+def candidate_clusters(request):
+    return render(request, 'recruiter/candidate_clusters.html')
+
+
+@login_required
+@recruiter_required
+def candidate_clusters_json(request):
+    """Return JSON list of unique applicants who applied to any job for the current recruiter.
+
+    Each item includes: id, username, display_name, lat, lng, location_address, jobs (list of {id, title, url}), profile_url
+    Only include applicants with a JobSeekerProfile that has location and has allowed show_location.
+    """
+    # Get jobs for this recruiter
+    jobs = Job.objects.filter(recruiter=request.user)
+    # Get applications for those jobs
+    applications = Application.objects.filter(job__in=jobs).select_related('job', 'jobseeker')
+
+    # Map jobseeker id -> set of jobs applied
+    applicants = {}
+
+    for app in applications:
+        js = app.jobseeker
+        try:
+            profile = js.jobseekerprofile
+        except Exception:
+            # skip users without profile
+            continue
+
+        # require location and permission to show location
+        if not profile.location_lat or not profile.location_lng or not profile.show_location:
+            continue
+
+        entry = applicants.setdefault(js.id, {
+            'id': js.id,
+            'username': js.username,
+            'display_name': js.get_full_name() or js.username,
+            'lat': float(profile.location_lat),
+            'lng': float(profile.location_lng),
+            'location_address': profile.location_address or '',
+            'jobs': []
+        })
+
+        entry['jobs'].append({
+            'id': app.job.id,
+            'title': app.job.title,
+            'url': f"/recruiter/jobs/{app.job.id}/board/"  # recruiter job board URL pattern (approx)
+        })
+
+    # Build profile url using named route if available
+    # The seeker public profile URL is named 'seeker_public_profile' and expects username
+    from django.urls import reverse
+    results = []
+    for a in applicants.values():
+        try:
+            a['profile_url'] = reverse('seeker_public_profile', args=[a['username']])
+        except Exception:
+            a['profile_url'] = f"/seeker/profile/{a['username']}/"
+        results.append(a)
+
+    return JsonResponse(results, safe=False)
