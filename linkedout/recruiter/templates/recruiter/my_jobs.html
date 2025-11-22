@@ -9,6 +9,8 @@
                 <strong>{{ job.title }}</strong> - {{ job.location_address }}
                 <a href="{% url 'job_edit' job.pk %}" class="btn btn-secondary btn-sm">Edit</a>
                 <a href="{% url 'job_kanban' job.pk %}" class="btn btn-secondary btn-sm">View Applicants</a>
+                <a href="{% url 'candidate_recommendations' job.pk %}" class="btn btn-secondary btn-sm">Find Candidates</a>
+
             </li>
         {% endfor %}
     </ul>

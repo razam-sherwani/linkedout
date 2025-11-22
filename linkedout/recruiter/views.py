@@ -246,3 +246,87 @@ def candidate_clusters_json(request):
         results.append(a)
 
     return JsonResponse(results, safe=False)
+
+@login_required
+@recruiter_required
+def candidate_recommendations(request, job_id):
+    job = get_object_or_404(Job, id=job_id, recruiter=request.user)
+    applied_candidate_ids = Application.objects.filter(job=job).values_list('jobseeker_id', flat=True)
+    candidates = JobSeekerProfile.objects.exclude(user_id__in=applied_candidate_ids)
+
+    print(f"\n=== DEBUG INFO ===")
+    print(f"Job: {job.title}")
+    print(f"Total seekers in database: {JobSeekerProfile.objects.count()}")
+    print(f"Applied candidate IDs: {list(applied_candidate_ids)}")
+    print(f"Available candidates to check: {candidates.count()}")
+    print(f"Candidate usernames: {[c.user.username for c in candidates]}")
+    print("==================\n")
+
+    recommended_candidates = []
+    recommended_candidates = []
+    job_text = f"{job.title} {job.description}".lower()
+    job_keywords = set(word.strip().lower() for word in job_text.split() if len(word) > 3)
+
+    for candidate in candidates:
+        score = 0
+        skill_match = 0
+
+        print(f"\n--- Checking candidate: {candidate.user.username} ---")
+        print(f"Candidate skills: {candidate.skills}")
+
+        if candidate.skills:
+            candidate_skills = [skill.strip().lower() for skill in candidate.skills.split(',') if skill.strip()]
+            print(f"Parsed skills: {candidate_skills}")
+            
+            if candidate_skills:
+                # Check each skill
+                for skill in candidate_skills:
+                    if skill in job_text:
+                        skill_match += 1
+                        print(f"  ✓ Matched: {skill}")
+                    else:
+                        print(f"  ✗ No match: {skill}")
+
+                ratio = skill_match/max(len(candidate_skills), 1)
+                skill_count = min(skill_match * 10, 30)
+                score += (ratio * 30) + skill_count
+
+        # FIX: Move these OUTSIDE the if candidate.skills block
+        education_score = 0
+        for education in candidate.education.all():
+            if education.field_of_study and education.field_of_study.lower() in job_text:
+                education_score += 10
+            if education.degree and education.degree.lower() in job_text:
+                education_score += 10
+        score += min(education_score, 20)
+
+        experience_score = 0
+        for experience in candidate.work_experience.all():
+            if experience.position and experience.position.lower() in job_text:
+                experience_score += 10
+            if experience.description:
+                exp_words = set(experience.description.lower().split())
+                job_keywords = set(word.strip().lower() for word in job_text.split() if len(word) > 3)
+                if exp_words.intersection(job_keywords):
+                    experience_score += 10
+        score += min(experience_score, 20)
+
+        print(f"Final score: {score}")
+
+        if score > 0:
+            recommended_candidates.append({
+                'candidate': candidate,
+                'score': min(score, 100),
+                'skill_matches': skill_match
+            })
+
+    recommended_candidates.sort(key=lambda x: x['score'], reverse=True)
+    top_candidates = recommended_candidates[:10]
+
+    print(f"\n=== Total candidates found: {len(top_candidates)} ===")
+
+    context = {
+        'job': job,
+        'recommendations': top_candidates,
+    }
+    return render(request, 'recruiter/candidate_recommendations.html', context)
