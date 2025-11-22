@@ -87,7 +87,7 @@
           enriched.forEach(j => {
             const li = document.createElement('li');
             li.innerHTML = `<div style="font-weight:600">${j.title}</div>
-                            <div>${j.address}</div>
+                            <div>${j.location_address}</div>
                             <div class="small">${j.distance.toFixed(1)} mi away</div>`;
             listEl.appendChild(li);
       
