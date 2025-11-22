@@ -10,4 +10,6 @@ urlpatterns = [
     path("jobs/<int:job_id>/board/<int:app_id>/update-status/", views.update_application_status, name="update_application_status"),
     path('candidates/', views.candidate_search, name='candidate_search'),
     path('candidates/<int:candidate_id>/contact/', views.contact_candidate, name='contact_candidate'),
+    path('candidates/clusters', views.candidate_clusters, name='candidate_clusters'),
+    path('candidates/clusters/json', views.candidate_clusters_json, name='candidate_clusters_json'),
 ]

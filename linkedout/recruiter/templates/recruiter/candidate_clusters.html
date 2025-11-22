@@ -1,0 +1,90 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Candidate Distribution</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+    <style>
+        /* body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; } */
+        .layout { display: flex; gap: 12px; height: 90vh; padding: 12px; }
+        #map { width:100%; height: 100%; border: 1px solid #eee; border-radius: 8px; }
+        /* aside { border: 1px solid #eee; border-radius: 8px; padding: 12px; } */
+        /* .small { font-size: 12px; color: #555; } */
+        /* ol { margin-top: 8px; } */
+    </style>
+</head>
+
+
+<body>
+    <div class="layout">
+        <div id="map" ></div>
+    </div>
+    <script>
+        let map, circle, meMarker;
+
+
+        const CENTER = [33.753746, -84.386330];
+
+        map = L.map('map').setView(CENTER, 11);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // meMarker = L.marker(CENTER).addTo(map).bindPopup('<b>Your location</b>');
+        // let radiusMiles = 25;
+        // circle = L.circle(CENTER, { radius: radiusMiles * 1609.34 }).addTo(map);
+
+        // Create marker cluster group
+        const markers = L.markerClusterGroup();
+
+        // Fetch candidate data from server
+        fetch('{% url "candidate_clusters_json" %}')
+            .then(res => {
+                if (!res.ok) throw new Error('Network response was not ok');
+                return res.json();
+            })
+            .then(data => {
+                data.forEach(candidate => {
+                    if (!candidate.lat || !candidate.lng) return;
+
+                    const marker = L.marker([candidate.lat, candidate.lng]);
+
+                    // Build popup content: display name, address, jobs, profile link
+                    const jobsHtml = candidate.jobs.map(j => `<li><a href="${j.url}">${j.title}</a></li>`).join('');
+
+                    const popup = `
+                        <div style="min-width:200px">
+                            <strong>${candidate.display_name}</strong><br/>
+                            ${candidate.location_address ? `<small>📍 ${candidate.location_address}</small><br/>` : ''}
+                            <div style="margin-top:6px"><em>Applied to:</em>
+                                <ul style="padding-left:16px; margin:6px 0">${jobsHtml}</ul>
+                            </div>
+                            <div style="margin-top:6px"><a href="${candidate.profile_url}">View profile</a></div>
+                        </div>
+                    `;
+
+                    marker.bindPopup(popup);
+                    markers.addLayer(marker);
+                });
+
+                map.addLayer(markers);
+                // Fit map to markers if any
+                if (markers.getLayers().length > 0) {
+                    const group = L.featureGroup(markers.getLayers());
+                    map.fitBounds(group.getBounds().pad(0.2));
+                }
+            })
+            .catch(err => console.error('Failed to load candidates:', err));
+    </script>
+</body>
+
+
+</html>
