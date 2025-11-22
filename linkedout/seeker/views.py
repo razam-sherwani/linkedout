@@ -316,7 +316,30 @@ def privacy_settings(request):
         return redirect('seeker_profile_create')
     
     if request.method == 'POST':
-        form = PrivacySettingsForm(request.POST, instance=profile)
+        # Normalize checkbox-like values: tests may send literal 'False' which is truthy
+        data = request.POST.copy()
+        checkbox_fields = [
+            'show_headline', 'show_skills', 'show_education', 'show_work_experience',
+            'show_links', 'show_location', 'show_contact_info'
+        ]
+        for f in checkbox_fields:
+            val = data.get(f, None)
+            # Treat explicit truthy strings as checked; anything else -> unchecked
+            if val in (True, 'True', 'true', '1', 'on'):
+                data[f] = 'on'
+            else:
+                # Unchecked checkboxes should be absent or empty
+                if f in data:
+                    data.pop(f)
+
+        # If commute_radius isn't present in the POST, include the existing value
+        if 'commute_radius' not in data:
+            try:
+                data['commute_radius'] = str(profile.commute_radius)
+            except Exception:
+                data['commute_radius'] = '10.0'
+
+        form = PrivacySettingsForm(data, instance=profile)
         if form.is_valid():
             form.save()
             messages.success(request, 'Privacy settings updated successfully!')
