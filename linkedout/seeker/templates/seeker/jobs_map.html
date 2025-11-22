@@ -24,12 +24,12 @@
                 <p>Go to <a href="{% url 'seeker_profile_edit' %}"> Edit Profile</a> and add Latitude/Longitude.</p>
             {% else %}
                 <div class="small">Center: {{ center_lat }}, {{center_lng }}</div>
-                <div style="margin-top:10px;">
-                    <label>Radius (miles):
-                        <input id="radiusInput" type="number" min="1" max="200" value="25" style="width:80px;">
-                    </label>
-                    <button id="useBrowser">Use Browser Location</button>
-                </div>
+        <div style="margin-top:10px;">
+          <label>Radius (miles):
+            <input id="radiusInput" type="number" min="1" max="200" value="{{ commute_radius|default:25 }}" style="width:80px;">
+          </label>
+          <button id="useBrowser">Use Browser Location</button>
+        </div>
                 <p id="count" style="margin-top:10px;">Loading jobs...</p>
                 <ol id="list"></ol>
             {% endif %}
