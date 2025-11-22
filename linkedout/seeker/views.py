@@ -11,6 +11,7 @@ from django.urls import reverse
 
 from .models import JobSeekerProfile
 from .forms import JobSeekerProfileForm, EducationFormSet, WorkExperienceFormSet, ProfileLinkFormSet, JobSearchForm, PrivacySettingsForm
+from geopy.distance import geodesic
 
 User = get_user_model()
 
@@ -177,6 +178,33 @@ def job_search(request):
         if visa_sponsorship:
             jobs = jobs.filter(visa_sponsorship=True)
 
+    # Filter by user's preferred commute radius if profile and job locations exist
+    try:
+        profile = request.user.jobseekerprofile
+        if profile.location_lat is not None and profile.location_lng is not None and profile.commute_radius:
+            user_loc = (float(profile.location_lat), float(profile.location_lng))
+            radius_miles = float(profile.commute_radius)
+
+            # Only keep jobs that have numeric lat/lng and are within radius
+            filtered_jobs = []
+            for job in jobs:
+                try:
+                    job_lat = float(job.location_lat)
+                    job_lng = float(job.location_lng)
+                except Exception:
+                    # skip jobs without proper location
+                    continue
+
+                job_loc = (job_lat, job_lng)
+                distance = geodesic(user_loc, job_loc).miles
+                if distance <= radius_miles:
+                    filtered_jobs.append(job)
+
+            # preserve ordering by created_at (queryset was ordered)
+            jobs = filtered_jobs
+    except JobSeekerProfile.DoesNotExist:
+        pass
+
     context = {
         'form': form,
         'jobs': jobs,
@@ -267,6 +295,7 @@ def jobs_map(request):
         'has_location': (profile.location_lat is not None and profile.location_lng is not None),
         'center_lat': center_lat,
         'center_lng': center_lng,
+        'commute_radius': float(profile.commute_radius) if profile.commute_radius is not None else 25.0,
     })
 
 @login_required
