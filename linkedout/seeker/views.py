@@ -298,6 +298,29 @@ def jobs_map(request):
         'commute_radius': float(profile.commute_radius) if profile.commute_radius is not None else 25.0,
     })
 
+
+@login_required
+def profile_json(request):
+    """Return current user's jobseeker profile as JSON (useful for client-side apps).
+
+    Returns minimal set of fields including commute_radius and location for map usage.
+    """
+    try:
+        profile = request.user.jobseekerprofile
+    except JobSeekerProfile.DoesNotExist:
+        return JsonResponse({'error': 'no_profile'}, status=404)
+
+    data = {
+        'username': request.user.username,
+        'commute_radius': float(profile.commute_radius) if profile.commute_radius is not None else None,
+        'location_lat': float(profile.location_lat) if profile.location_lat is not None else None,
+        'location_lng': float(profile.location_lng) if profile.location_lng is not None else None,
+        'location_address': profile.location_address or '',
+        'headline': profile.headline or '',
+        'skills': profile.skills or '',
+    }
+    return JsonResponse(data)
+
 @login_required
 def jobs_json(request):
 

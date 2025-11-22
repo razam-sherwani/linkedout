@@ -49,9 +49,10 @@
           attribution: '&copy; OpenStreetMap contributors'
         }).addTo(map);
       
-        meMarker = L.marker(CENTER).addTo(map).bindPopup('<b>Your location</b>');
-        let radiusMiles = 25;
-        circle = L.circle(CENTER, { radius: radiusMiles * 1609.34 }).addTo(map);
+  meMarker = L.marker(CENTER).addTo(map).bindPopup('<b>Your location</b>');
+  // Initialize radius from context fallback; we'll fetch user preference asynchronously
+  let radiusMiles = Number({{ commute_radius|default:25 }}) || 25;
+  circle = L.circle(CENTER, { radius: radiusMiles * 1609.34 }).addTo(map);
       
         // Haversine distance in miles
         function dMiles(lat1, lng1, lat2, lng2) {
@@ -103,8 +104,20 @@
           });
         }
       
-        // Load dummy jobs
-        fetch("/seeker/jobs/json").then(r => r.json()).then(render);
+        // Fetch user's profile JSON (includes commute radius) and then load jobs
+        fetch('/seeker/profile/json/').then(r => {
+          if (!r.ok) return null;
+          return r.json();
+        }).then(profile => {
+          if (profile && typeof profile.commute_radius !== 'undefined' && profile.commute_radius !== null) {
+            radiusMiles = Number(profile.commute_radius) || radiusMiles;
+            radiusInput.value = radiusMiles;
+          }
+        }).catch(() => {
+          // ignore and use fallback
+        }).finally(() => {
+          fetch('/seeker/jobs/json').then(r => r.json()).then(render);
+        });
       
         radiusInput.addEventListener('input', () => {
           radiusMiles = Math.max(1, Number(radiusInput.value) || 1);
