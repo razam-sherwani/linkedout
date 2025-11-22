@@ -13,6 +13,13 @@ class JobSeekerProfile(models.Model):
     location_lat = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     location_lng = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     location_address = models.CharField(max_length=255, blank=True)
+    # Preferred commute radius in miles for job filtering and map display
+    commute_radius = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=10.00,
+        help_text='Preferred commute radius in miles'
+    )
 
     # Privacy Settings
     show_headline = models.BooleanField(default=True, help_text="Show headline to recruiters")
