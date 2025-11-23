@@ -12,4 +12,5 @@ urlpatterns = [
     path('candidates/<int:candidate_id>/contact/', views.contact_candidate, name='contact_candidate'),
     path('candidates/clusters', views.candidate_clusters, name='candidate_clusters'),
     path('candidates/clusters/json', views.candidate_clusters_json, name='candidate_clusters_json'),
+    path('jobs/<int:job_id>/recommendations/', views.candidate_recommendations, name='candidate_recommendations'),
 ]
