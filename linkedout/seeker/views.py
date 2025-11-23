@@ -8,6 +8,9 @@ from django.db import transaction
 from django.http import JsonResponse
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+from django.views.decorators.http import require_POST
+import json
+from decimal import Decimal
 
 from .models import JobSeekerProfile
 from .forms import JobSeekerProfileForm, EducationFormSet, WorkExperienceFormSet, ProfileLinkFormSet, JobSearchForm, PrivacySettingsForm
@@ -412,6 +415,41 @@ def public_profile_view(request, username):
         }
     
     return render(request, 'seeker/public_profile_view.html', context)
+
+@login_required
+@seeker_required
+@require_POST
+def update_commute_radius(request):
+    """API endpoint to update user's commute radius preference"""
+    try:
+        profile = request.user.jobseekerprofile
+    except JobSeekerProfile.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Profile not found'}, status=404)
+    
+    try:
+        data = json.loads(request.body)
+        new_radius = data.get('commute_radius')
+        
+        if new_radius is None:
+            return JsonResponse({'success': False, 'error': 'Missing commute_radius'}, status=400)
+        
+        # Convert to Decimal and validate range
+        new_radius = Decimal(str(new_radius))
+        if new_radius < 1 or new_radius > 200:
+            return JsonResponse({'success': False, 'error': 'Radius must be between 1 and 200 miles'}, status=400)
+        
+        profile.commute_radius = new_radius
+        profile.save(update_fields=['commute_radius'])
+        
+        return JsonResponse({
+            'success': True,
+            'commute_radius': float(new_radius)
+        })
+    
+    except (ValueError, TypeError, json.JSONDecodeError) as e:
+        return JsonResponse({'success': False, 'error': f'Invalid input: {str(e)}'}, status=400)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': f'Server error: {str(e)}'}, status=500)
 
 @login_required
 @seeker_required
