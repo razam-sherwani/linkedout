@@ -1,0 +1,67 @@
+{% extends "accounts/base.html" %}
+{% block title %}Saved Searches{% endblock %}
+{% block content %}
+<h2>Saved Searches</h2>
+<div style="margin-bottom: 20px;">
+    <a href="{% url 'candidate_search' %}" class="btn btn-primary">New Search</a>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags == 'success' %}
+            <div class="alert alert-success" style="padding: 10px; margin-bottom: 15px; border-radius: 4px; background-color: #d4edda; color: #155724;">
+                {{ message }}
+            </div>
+        {% elif message.tags == 'error' %}
+            <div class="alert alert-error" style="padding: 10px; margin-bottom: 15px; border-radius: 4px; background-color: #f8d7da; color: #721c24;">
+                {{ message }}
+            </div>
+        {% else %}
+            <div class="alert alert-info" style="padding: 10px; margin-bottom: 15px; border-radius: 4px; background-color: #d1ecf1; color: #0c5460;">
+                {{ message }}
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+{% if searches %}
+    <ul style="list-style-type: none; padding: 0;">
+    {% for search in searches %}
+        <li style="margin-bottom: 20px;">
+            <div style="background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); padding: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                    <div>
+                        <strong style="font-size: 1.3em;">{{ search.name }}</strong>
+                        <div style="color: #666; font-size: 0.9em; margin-top: 4px;">
+                            Created: {{ search.created_at|date:"M d, Y" }}
+                        </div>
+                    </div>
+                    <div>
+                        <a href="{% url 'saved_search_results' search.pk %}" class="btn btn-primary btn-sm" style="margin-right: 5px;">View Results</a>
+                        <a href="{% url 'saved_search_delete' search.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    </div>
+                </div>
+                <div style="color: #555; font-size: 0.95em;">
+                    <strong>Search Criteria:</strong>
+                    <ul style="margin: 8px 0 0 18px;">
+                        {% if search.headlines %}<li>Headlines: {{ search.headlines }}</li>{% endif %}
+                        {% if search.skills %}<li>Skills: {{ search.skills }}</li>{% endif %}
+                        {% if search.education_institutions %}<li>Institutions: {{ search.education_institutions }}</li>{% endif %}
+                        {% if search.education_degrees %}<li>Degrees: {{ search.education_degrees }}</li>{% endif %}
+                        {% if search.education_fields_of_study %}<li>Fields of Study: {{ search.education_fields_of_study }}</li>{% endif %}
+                        {% if search.work_companies %}<li>Companies: {{ search.work_companies }}</li>{% endif %}
+                        {% if search.work_positions %}<li>Positions: {{ search.work_positions }}</li>{% endif %}
+                        {% if search.link_titles %}<li>Link Titles: {{ search.link_titles }}</li>{% endif %}
+                        {% if search.link_urls %}<li>Link URLs: {{ search.link_urls }}</li>{% endif %}
+                        {% if search.locations %}<li>Locations: {{ search.locations }}</li>{% endif %}
+                        {% if search.projects %}<li>Projects: {{ search.projects }}</li>{% endif %}
+                    </ul>
+                </div>
+            </div>
+        </li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>You don't have any saved searches yet. <a href="{% url 'candidate_search' %}">Create one now</a>.</p>
+{% endif %}
+{% endblock %}
