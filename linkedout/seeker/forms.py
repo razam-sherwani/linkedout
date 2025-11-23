@@ -11,13 +11,14 @@ class JobSeekerProfileForm(forms.ModelForm):
 
     class Meta:
         model = JobSeekerProfile
-        fields = ['headline', 'skills', 'location_lat', 'location_lng', 'location_address']
+        fields = ['headline', 'skills', 'location_lat', 'location_lng', 'location_address', 'commute_radius']
         labels = {
             'headline' : 'Headline',
             'skills' : 'Skills',
             'location_lat' : 'Latitude',
             'location_lng' : 'Longitude',
             'location_address' : 'Address (optional)',
+            'commute_radius': 'Preferred Commute Radius (miles)',
         }
         widgets = {
             'headline': forms.TextInput(attrs={'placeholder': 'e.g. Software Engineer | Full-Stack Developer'}),
@@ -25,6 +26,7 @@ class JobSeekerProfileForm(forms.ModelForm):
             'location_lng' : forms.NumberInput(attrs={'step': '0.000001', 'placeholder': 'e.g. -84.3963'}),
             # user should never manually edit the address, it should only come from geocoding
             'location_address': forms.TextInput(attrs={'placeholder': '123 Main St, Atlanta GA', 'readonly': True}),
+            'commute_radius': forms.NumberInput(attrs={'step': '0.1', 'min': '1', 'max': '200'}),
         }
 
 class EducationForm(forms.ModelForm):
@@ -143,6 +145,7 @@ class PrivacySettingsForm(forms.ModelForm):
             'show_links',
             'show_location',
             'show_contact_info',
+            'commute_radius',
         ]
         labels = {
             'show_headline': 'Show Headline',
@@ -152,6 +155,7 @@ class PrivacySettingsForm(forms.ModelForm):
             'show_links': 'Show Profile Links',
             'show_location': 'Show Location',
             'show_contact_info': 'Show Contact Information',
+            'commute_radius': 'Preferred Commute Radius (miles)'
         }
         widgets = {
             'show_headline': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
@@ -161,6 +165,7 @@ class PrivacySettingsForm(forms.ModelForm):
             'show_links': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'show_location': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'show_contact_info': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'commute_radius': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.1', 'min': '1', 'max': '200'}),
         }
         help_texts = {
             'show_headline': 'Allow recruiters to see your professional headline',
@@ -170,4 +175,5 @@ class PrivacySettingsForm(forms.ModelForm):
             'show_links': 'Allow recruiters to see your external profile links',
             'show_location': 'Allow recruiters to see your location',
             'show_contact_info': 'Allow recruiters to see your email and contact information',
+            'commute_radius': 'How far you are willing to commute in miles. Used for job filtering and map display.'
         }

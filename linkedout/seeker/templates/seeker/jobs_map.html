@@ -24,12 +24,12 @@
                 <p>Go to <a href="{% url 'seeker_profile_edit' %}"> Edit Profile</a> and add Latitude/Longitude.</p>
             {% else %}
                 <div class="small">Center: {{ center_lat }}, {{center_lng }}</div>
-                <div style="margin-top:10px;">
-                    <label>Radius (miles):
-                        <input id="radiusInput" type="number" min="1" max="200" value="25" style="width:80px;">
-                    </label>
-                    <button id="useBrowser">Use Browser Location</button>
-                </div>
+        <div style="margin-top:10px;">
+          <label>Radius (miles):
+            <input id="radiusInput" type="number" min="1" max="200" value="{{ commute_radius|default:25 }}" style="width:80px;">
+          </label>
+          <button id="useBrowser">Use Browser Location</button>
+        </div>
                 <p id="count" style="margin-top:10px;">Loading jobs...</p>
                 <ol id="list"></ol>
             {% endif %}
@@ -49,9 +49,10 @@
           attribution: '&copy; OpenStreetMap contributors'
         }).addTo(map);
       
-        meMarker = L.marker(CENTER).addTo(map).bindPopup('<b>Your location</b>');
-        let radiusMiles = 25;
-        circle = L.circle(CENTER, { radius: radiusMiles * 1609.34 }).addTo(map);
+  meMarker = L.marker(CENTER).addTo(map).bindPopup('<b>Your location</b>');
+  // Initialize radius from context fallback; we'll fetch user preference asynchronously
+  let radiusMiles = Number({{ commute_radius|default:25 }}) || 25;
+  circle = L.circle(CENTER, { radius: radiusMiles * 1609.34 }).addTo(map);
       
         // Haversine distance in miles
         function dMiles(lat1, lng1, lat2, lng2) {
@@ -66,6 +67,19 @@
         const countEl = document.getElementById('count');
         const radiusInput = document.getElementById('radiusInput');
         let markers = [];
+        // Disable autocomplete and ensure we can override browser-restored values
+        try { radiusInput.autocomplete = 'off'; } catch (e) {}
+
+        // Helper to apply radius value (sets input, defaultValue and internal var)
+        function applyRadiusValue(val) {
+          const n = Math.max(1, Number(val) || 1);
+          radiusMiles = n;
+          try {
+            radiusInput.value = n;
+            radiusInput.defaultValue = n;
+            radiusInput.setAttribute('value', String(n));
+          } catch (e) {}
+        }
       
         function clearMarkers() {
           markers.forEach(m => map.removeLayer(m));
@@ -87,7 +101,7 @@
           enriched.forEach(j => {
             const li = document.createElement('li');
             li.innerHTML = `<div style="font-weight:600">${j.title}</div>
-                            <div>${j.address}</div>
+                            <div>${j.location_address}</div>
                             <div class="small">${j.distance.toFixed(1)} mi away</div>`;
             listEl.appendChild(li);
       
@@ -103,8 +117,30 @@
           });
         }
       
-        // Load dummy jobs
-        fetch("/seeker/jobs/json").then(r => r.json()).then(render);
+        // Fetch user's profile JSON (includes commute radius) and then load jobs.
+        // Apply a default first (from template context) to ensure the UI shows a value
+        applyRadiusValue(Number({{ commute_radius|default:25 }}));
+
+        // If page is restored from bfcache, pageshow will fire — reapply from server
+        window.addEventListener('pageshow', function (ev) {
+          // Re-fetch profile and reapply to ensure browser-preserved values are overridden
+          fetch('/seeker/profile/json/').then(r => r.ok ? r.json() : null).then(profile => {
+            if (profile && typeof profile.commute_radius !== 'undefined' && profile.commute_radius !== null) {
+              applyRadiusValue(profile.commute_radius);
+            }
+          }).catch(() => {});
+        });
+
+        // Also fetch once now and then load jobs
+        fetch('/seeker/profile/json/').then(r => r.ok ? r.json() : null).then(profile => {
+          if (profile && typeof profile.commute_radius !== 'undefined' && profile.commute_radius !== null) {
+            applyRadiusValue(profile.commute_radius);
+          }
+        }).catch(() => {
+          // ignore and use fallback
+        }).finally(() => {
+          fetch('/seeker/jobs/json').then(r => r.json()).then(render);
+        });
       
         radiusInput.addEventListener('input', () => {
           radiusMiles = Math.max(1, Number(radiusInput.value) || 1);

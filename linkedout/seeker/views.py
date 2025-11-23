@@ -11,6 +11,7 @@ from django.urls import reverse
 
 from .models import JobSeekerProfile
 from .forms import JobSeekerProfileForm, EducationFormSet, WorkExperienceFormSet, ProfileLinkFormSet, JobSearchForm, PrivacySettingsForm
+from geopy.distance import geodesic
 
 User = get_user_model()
 
@@ -177,6 +178,33 @@ def job_search(request):
         if visa_sponsorship:
             jobs = jobs.filter(visa_sponsorship=True)
 
+    # Filter by user's preferred commute radius if profile and job locations exist
+    try:
+        profile = request.user.jobseekerprofile
+        if profile.location_lat is not None and profile.location_lng is not None and profile.commute_radius:
+            user_loc = (float(profile.location_lat), float(profile.location_lng))
+            radius_miles = float(profile.commute_radius)
+
+            # Only keep jobs that have numeric lat/lng and are within radius
+            filtered_jobs = []
+            for job in jobs:
+                try:
+                    job_lat = float(job.location_lat)
+                    job_lng = float(job.location_lng)
+                except Exception:
+                    # skip jobs without proper location
+                    continue
+
+                job_loc = (job_lat, job_lng)
+                distance = geodesic(user_loc, job_loc).miles
+                if distance <= radius_miles:
+                    filtered_jobs.append(job)
+
+            # preserve ordering by created_at (queryset was ordered)
+            jobs = filtered_jobs
+    except JobSeekerProfile.DoesNotExist:
+        pass
+
     context = {
         'form': form,
         'jobs': jobs,
@@ -267,7 +295,31 @@ def jobs_map(request):
         'has_location': (profile.location_lat is not None and profile.location_lng is not None),
         'center_lat': center_lat,
         'center_lng': center_lng,
+        'commute_radius': float(profile.commute_radius) if profile.commute_radius is not None else 25.0,
     })
+
+
+@login_required
+def profile_json(request):
+    """Return current user's jobseeker profile as JSON (useful for client-side apps).
+
+    Returns minimal set of fields including commute_radius and location for map usage.
+    """
+    try:
+        profile = request.user.jobseekerprofile
+    except JobSeekerProfile.DoesNotExist:
+        return JsonResponse({'error': 'no_profile'}, status=404)
+
+    data = {
+        'username': request.user.username,
+        'commute_radius': float(profile.commute_radius) if profile.commute_radius is not None else None,
+        'location_lat': float(profile.location_lat) if profile.location_lat is not None else None,
+        'location_lng': float(profile.location_lng) if profile.location_lng is not None else None,
+        'location_address': profile.location_address or '',
+        'headline': profile.headline or '',
+        'skills': profile.skills or '',
+    }
+    return JsonResponse(data)
 
 @login_required
 def jobs_json(request):
@@ -287,7 +339,30 @@ def privacy_settings(request):
         return redirect('seeker_profile_create')
     
     if request.method == 'POST':
-        form = PrivacySettingsForm(request.POST, instance=profile)
+        # Normalize checkbox-like values: tests may send literal 'False' which is truthy
+        data = request.POST.copy()
+        checkbox_fields = [
+            'show_headline', 'show_skills', 'show_education', 'show_work_experience',
+            'show_links', 'show_location', 'show_contact_info'
+        ]
+        for f in checkbox_fields:
+            val = data.get(f, None)
+            # Treat explicit truthy strings as checked; anything else -> unchecked
+            if val in (True, 'True', 'true', '1', 'on'):
+                data[f] = 'on'
+            else:
+                # Unchecked checkboxes should be absent or empty
+                if f in data:
+                    data.pop(f)
+
+        # If commute_radius isn't present in the POST, include the existing value
+        if 'commute_radius' not in data:
+            try:
+                data['commute_radius'] = str(profile.commute_radius)
+            except Exception:
+                data['commute_radius'] = '10.0'
+
+        form = PrivacySettingsForm(data, instance=profile)
         if form.is_valid():
             form.save()
             messages.success(request, 'Privacy settings updated successfully!')
