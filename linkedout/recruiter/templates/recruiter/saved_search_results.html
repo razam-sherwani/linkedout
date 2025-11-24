@@ -1,0 +1,181 @@
+{% extends "accounts/base.html" %}
+{% block title %}{{ saved_search.name }} - Results{% endblock %}
+{% block content %}
+<h2>Results for: {{ saved_search.name }}</h2>
+
+<div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+    <a href="{% url 'saved_searches_list' %}" class="btn btn-secondary">Back to Saved Searches</a>
+    <button id="mark-all-reviewed" class="btn btn-success" style="display: none;">
+        Mark All as Reviewed
+    </button>
+</div>
+
+<div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+    <strong>Search Criteria:</strong>
+    <ul style="margin: 8px 0 0 18px;">
+        {% if saved_search.headlines %}<li>Headlines: {{ saved_search.headlines }}</li>{% endif %}
+        {% if saved_search.skills %}<li>Skills: {{ saved_search.skills }}</li>{% endif %}
+        {% if saved_search.education_institutions %}<li>Institutions: {{ saved_search.education_institutions }}</li>{% endif %}
+        {% if saved_search.education_degrees %}<li>Degrees: {{ saved_search.education_degrees }}</li>{% endif %}
+        {% if saved_search.education_fields_of_study %}<li>Fields of Study: {{ saved_search.education_fields_of_study }}</li>{% endif %}
+        {% if saved_search.work_companies %}<li>Companies: {{ saved_search.work_companies }}</li>{% endif %}
+        {% if saved_search.work_positions %}<li>Positions: {{ saved_search.work_positions }}</li>{% endif %}
+        {% if saved_search.link_titles %}<li>Link Titles: {{ saved_search.link_titles }}</li>{% endif %}
+        {% if saved_search.link_urls %}<li>Link URLs: {{ saved_search.link_urls }}</li>{% endif %}
+        {% if saved_search.locations %}<li>Locations: {{ saved_search.locations }}</li>{% endif %}
+        {% if saved_search.projects %}<li>Projects: {{ saved_search.projects }}</li>{% endif %}
+    </ul>
+</div>
+
+<h3>Matching Candidates: ({{ results.count }})</h3>
+{% if results %}
+    <ul style="list-style-type: none; padding: 0;">
+    {% for candidate in results %}
+        <li style="margin-bottom: 30px;">
+            {% if candidate.id in reviewed_ids %}
+                <div style="background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); padding: 28px 24px; border-left: 4px solid #28a745;">
+            {% else %}
+                <div style="background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); padding: 28px 24px; border-left: 4px solid #ffc107;">
+            {% endif %}
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                    <div>
+                        <strong style="font-size: 1.5em;">{{ candidate.user.username }}</strong>
+                        {% if candidate.id in reviewed_ids %}
+                            <span style="background: #28a745; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; margin-left: 8px;">Reviewed</span>
+                        {% else %}
+                            <span class="new-match-badge" style="background: #ffc107; color: black; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; margin-left: 8px;">New Match</span>
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'seeker_public_profile' username=candidate.user.username %}" class="btn btn-primary btn-sm" style="text-decoration: none; padding: 6px 12px; border-radius: 4px; background-color: #007bff; color: white;">
+                        View Full Profile
+                    </a>
+                </div>
+                {% if candidate.show_headline and candidate.headline %}
+                    <div style="margin-bottom: 10px;"><strong>Headlines:</strong> {{ candidate.headline }}</div>
+                {% endif %}
+                {% if candidate.show_skills and candidate.skills %}
+                    <div style="margin-bottom: 10px;"><strong>Skills:</strong> {{ candidate.skills }}</div>
+                {% endif %}
+                {% if candidate.show_education and candidate.education.all %}
+                    <div style="margin-bottom: 10px;"><strong>Education:</strong>
+                        <ul style="margin: 8px 0 0 18px;">
+                        {% for edu in candidate.education.all %}
+                            <li style="margin-bottom: 6px;">{{ edu.degree }} at {{ edu.institution }}{% if edu.field_of_study %} ({{ edu.field_of_study }}){% endif %}</li>
+                        {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                {% if candidate.show_work_experience and candidate.work_experience.all %}
+                    <div style="margin-bottom: 10px;"><strong>Work Experience:</strong>
+                        <ul style="margin: 8px 0 0 18px;">
+                        {% for exp in candidate.work_experience.all %}
+                            <li style="margin-bottom: 6px;">{{ exp.position }} at {{ exp.company }}</li>
+                        {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                {% if candidate.show_links and candidate.links.all %}
+                    <div style="margin-bottom: 4px;"><strong>Links:</strong>
+                        <ul style="margin: 8px 0 0 18px;">
+                        {% for link in candidate.links.all %}
+                            <li style="margin-bottom: 6px;">
+                                <a href="{{ link.url }}" target="_blank">{{ link.title|default:link.url }}</a>
+                                ({{ link.get_link_type_display }})
+                            </li>
+                        {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                <a href="{% url 'contact_candidate' candidate.id %}" class="btn btn-primary btn-sm">
+                        Contact Candidate
+                </a>
+            </div>
+        </li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>No candidates found matching this search.</p>
+{% endif %}
+
+<script>
+// Get CSRF token from cookie
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Show "Mark All as Reviewed" button if there are any new matches
+document.addEventListener('DOMContentLoaded', function() {
+    const newMatchBadges = document.querySelectorAll('.new-match-badge');
+    const markAllButton = document.getElementById('mark-all-reviewed');
+    
+    console.log('New match badges found:', newMatchBadges.length);
+    console.log('Mark all button:', markAllButton);
+    
+    if (newMatchBadges.length > 0 && markAllButton) {
+        markAllButton.style.display = 'inline-block';
+        console.log('Button shown');
+    }
+    
+    // Handle mark all as reviewed
+    if (markAllButton) {
+        markAllButton.addEventListener('click', function() {
+            console.log('Button clicked!');
+            
+            if (!confirm(`Mark all ${newMatchBadges.length} new candidate(s) as reviewed?`)) {
+                console.log('User cancelled');
+                return;
+            }
+            
+            markAllButton.disabled = true;
+            markAllButton.textContent = 'Marking...';
+            
+            const csrftoken = getCookie('csrftoken');
+            console.log('CSRF token:', csrftoken);
+            
+            const url = '{% url "mark_candidates_reviewed" saved_search.pk %}';
+            console.log('Posting to:', url);
+            
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                if (data.success) {
+                    alert(`Success! ${data.message}`);
+                    location.reload();  // Reload to show updated status
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error'));
+                    markAllButton.disabled = false;
+                    markAllButton.textContent = 'Mark All as Reviewed';
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+                alert('Error marking candidates as reviewed: ' + error.message);
+                markAllButton.disabled = false;
+                markAllButton.textContent = 'Mark All as Reviewed';
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

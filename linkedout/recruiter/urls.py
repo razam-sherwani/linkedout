@@ -13,4 +13,9 @@ urlpatterns = [
     path('candidates/clusters', views.candidate_clusters, name='candidate_clusters'),
     path('candidates/clusters/json', views.candidate_clusters_json, name='candidate_clusters_json'),
     path('jobs/<int:job_id>/recommendations/', views.candidate_recommendations, name='candidate_recommendations'),
+    path('saved-searches/', views.saved_searches_list, name='saved_searches_list'),
+    path('saved-searches/create/', views.saved_search_create, name='saved_search_create'),
+    path('saved-searches/<int:pk>/delete/', views.saved_search_delete, name='saved_search_delete'),
+    path('saved-searches/<int:pk>/results/', views.saved_search_results, name='saved_search_results'),
+    path('saved-searches/<int:pk>/mark-reviewed/', views.mark_candidates_reviewed, name='mark_candidates_reviewed'),
 ]

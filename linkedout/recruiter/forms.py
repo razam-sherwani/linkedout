@@ -1,5 +1,5 @@
 from django import forms
-from .models import Job
+from .models import Job, SavedSearch
 
 class JobForm(forms.ModelForm):
     class Meta:
@@ -45,3 +45,27 @@ class CandidateSearchForm(forms.Form):
     link_urls = forms.CharField(required=False, label="Link URLs")
     locations = forms.CharField(required=False, label="Locations")
     projects = forms.CharField(required=False, label="Projects (keywords)")
+
+
+class SavedSearchForm(forms.ModelForm):
+    class Meta:
+        model = SavedSearch
+        fields = [
+            'name', 'headlines', 'skills', 'education_institutions',
+            'education_degrees', 'education_fields_of_study', 'work_companies',
+            'work_positions', 'link_titles', 'link_urls', 'locations', 'projects'
+        ]
+        widgets = {
+            'name': forms.TextInput(attrs={'placeholder': 'e.g. Senior Python Developers in NYC'}),
+            'headlines': forms.TextInput(attrs={'placeholder': 'e.g. Software Engineer'}),
+            'skills': forms.TextInput(attrs={'placeholder': 'e.g. Python, Django'}),
+            'education_institutions': forms.TextInput(attrs={'placeholder': 'e.g. MIT'}),
+            'education_degrees': forms.TextInput(attrs={'placeholder': 'e.g. Bachelor'}),
+            'education_fields_of_study': forms.TextInput(attrs={'placeholder': 'e.g. Computer Science'}),
+            'work_companies': forms.TextInput(attrs={'placeholder': 'e.g. Google'}),
+            'work_positions': forms.TextInput(attrs={'placeholder': 'e.g. Software Engineer'}),
+            'link_titles': forms.TextInput(attrs={'placeholder': 'e.g. GitHub'}),
+            'link_urls': forms.TextInput(attrs={'placeholder': 'e.g. github.com'}),
+            'locations': forms.TextInput(attrs={'placeholder': 'e.g. New York'}),
+            'projects': forms.TextInput(attrs={'placeholder': 'e.g. Machine Learning'}),
+        }

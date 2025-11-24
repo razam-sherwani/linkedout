@@ -11,4 +11,65 @@
     <a href="{% url 'candidate_search' %}" class="btn btn-primary m-2">Search Candidates</a>
     <a href="{% url 'candidate_clusters' %}" class="btn btn-secondary m-2">Candidates Distribution</a>
 </div>
+
+<!-- Notifications Section -->
+{% if notifications %}
+<div style="max-width: 900px; margin: 40px auto 0 auto; padding: 0 15px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="margin: 0;">
+            Saved Search Notifications
+            <span style="background: #dc3545; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8em; margin-left: 8px;">
+                {{ notifications.count }}
+            </span>
+        </h2>
+        <a href="{% url 'saved_searches_list' %}" class="btn btn-sm btn-outline-primary">View All Saved Searches</a>
+    </div>
+    
+    {% for notification in notifications %}
+    <div style="background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); padding: 20px; margin-bottom: 15px; border-left: 4px solid #007bff;">
+        <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div style="flex: 1;">
+                <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                    <span style="background: #ffc107; color: black; padding: 3px 10px; border-radius: 4px; font-size: 0.85em; font-weight: bold; margin-right: 10px;">
+                        NEW
+                    </span>
+                    <strong style="font-size: 1.2em;">{{ notification.saved_search.name }}</strong>
+                </div>
+                
+                <p style="margin: 8px 0; color: #555;">
+                    <strong>{{ notification.actual_new_count }}</strong> new candidate{{ notification.actual_new_count|pluralize }} matching your search criteria
+                </p>
+                
+                <div style="color: #666; font-size: 0.9em; margin-top: 8px;">
+                    {% if notification.actual_new_count > 0 %}
+                        <strong>Click "View Matches" to see new candidates</strong>
+                    {% else %}
+                        <em>All candidates have been reviewed</em>
+                    {% endif %}
+                </div>
+                
+                <div style="color: #999; font-size: 0.85em; margin-top: 8px;">
+                    {{ notification.created_at|timesince }} ago
+                </div>
+            </div>
+            
+            <div>
+                <a href="{% url 'saved_search_results' notification.saved_search.pk %}" class="btn btn-primary">
+                    View Matches
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="max-width: 900px; margin: 40px auto 0 auto; padding: 0 15px;">
+    <div style="background: #f8f9fa; border-radius: 8px; padding: 30px; text-align: center;">
+        <h3 style="color: #666; margin-bottom: 15px;">No New Notifications</h3>
+        <p style="color: #999; margin-bottom: 20px;">You'll see notifications here when your saved searches find new matching candidates.</p>
+        <a href="{% url 'candidate_search' %}" class="btn btn-primary">Search Candidates</a>
+        <a href="{% url 'saved_searches_list' %}" class="btn btn-secondary" style="margin-left: 10px;">View Saved Searches</a>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

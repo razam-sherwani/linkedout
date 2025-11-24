@@ -2,6 +2,9 @@
 {% block title %}Search Candidates{% endblock %}
 {% block content %}
 <h2>Search Candidates</h2>
+<div style="margin-bottom: 20px;">
+    <a href="{% url 'saved_searches_list' %}" class="btn btn-secondary">My Saved Searches</a>
+</div>
 <form method="get">
     <h3>Basic Info</h3>
     <div class="form-group">
@@ -52,6 +55,7 @@
         {{ form.link_urls }}
     </div>
     <button type="submit" class="btn btn-primary">Search</button>
+    <a href="{% url 'saved_search_create' %}?{{ request.GET.urlencode }}" class="btn btn-success" style="margin-left: 10px;">Save This Search</a>
 </form>
 {% if results is not None %}
     <h3>Results:</h3>

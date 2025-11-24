@@ -2,20 +2,80 @@ import json
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import Job, Application
+from .models import Job, Application, SavedSearch, SearchMatch, SavedSearchNotification
 from django.http import JsonResponse
 from common.utils import recruiter_required
-from .forms import JobForm, CandidateSearchForm
+from .forms import JobForm, CandidateSearchForm, SavedSearchForm
 from seeker.models import JobSeekerProfile
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
 
 @login_required
 def dashboard(request):
     if not request.user.is_recruiter():
         return redirect('seeker_dashboard')
-    return render(request, 'recruiter/dashboard.html')
+    
+    # Automatically check for new matches when dashboard is loaded
+    # This runs the saved search check to create/update notifications
+    try:
+        from django.core.management import call_command
+        call_command('check_saved_searches')
+    except Exception as e:
+        # Don't break the dashboard if check fails
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.warning(f"Failed to check saved searches on dashboard load: {e}")
+    
+    # Get unread notifications for this recruiter
+    unread_notifications = SavedSearchNotification.objects.filter(
+        recruiter=request.user,
+        is_read=False
+    ).prefetch_related('candidates', 'saved_search')
+    
+    # Recalculate actual new match counts for each notification
+    for notification in unread_notifications:
+        saved_search = notification.saved_search
+        
+        # Build queryset based on search criteria
+        queryset = JobSeekerProfile.objects.all()
+        if saved_search.headlines:
+            queryset = queryset.filter(headline__icontains=saved_search.headlines, show_headline=True)
+        if saved_search.skills:
+            queryset = queryset.filter(skills__icontains=saved_search.skills, show_skills=True)
+        if saved_search.education_institutions:
+            queryset = queryset.filter(education__institution__icontains=saved_search.education_institutions, show_education=True)
+        if saved_search.education_degrees:
+            queryset = queryset.filter(education__degree__icontains=saved_search.education_degrees, show_education=True)
+        if saved_search.education_fields_of_study:
+            queryset = queryset.filter(education__field_of_study__icontains=saved_search.education_fields_of_study, show_education=True)
+        if saved_search.work_companies:
+            queryset = queryset.filter(work_experience__company__icontains=saved_search.work_companies, show_work_experience=True)
+        if saved_search.work_positions:
+            queryset = queryset.filter(work_experience__position__icontains=saved_search.work_positions, show_work_experience=True)
+        if saved_search.link_titles:
+            queryset = queryset.filter(links__title__icontains=saved_search.link_titles, show_links=True)
+        if saved_search.link_urls:
+            queryset = queryset.filter(links__url__icontains=saved_search.link_urls, show_links=True)
+        if saved_search.locations:
+            queryset = queryset.filter(headline__icontains=saved_search.locations, show_location=True)
+        if saved_search.projects:
+            queryset = queryset.filter(headline__icontains=saved_search.projects, show_headline=True)
+        
+        results = queryset.distinct()
+        
+        # Get already reviewed candidates
+        reviewed_ids = SearchMatch.objects.filter(saved_search=saved_search).values_list('candidate_id', flat=True)
+        
+        # Calculate actual new matches
+        new_matches = results.exclude(id__in=reviewed_ids)
+        notification.actual_new_count = new_matches.count()
+    
+    return render(request, 'recruiter/dashboard.html', {
+        'notifications': unread_notifications,
+    })
 
 @login_required
 @recruiter_required
@@ -246,6 +306,207 @@ def candidate_clusters_json(request):
         results.append(a)
 
     return JsonResponse(results, safe=False)
+
+
+@login_required
+@recruiter_required
+def saved_searches_list(request):
+    """List all saved searches for the current recruiter."""
+    searches = SavedSearch.objects.filter(recruiter=request.user).order_by('-created_at')
+    return render(request, 'recruiter/saved_searches_list.html', {'searches': searches})
+
+
+@login_required
+@recruiter_required
+def saved_search_create(request):
+    """Create a new saved search."""
+    if request.method == 'POST':
+        form = SavedSearchForm(request.POST)
+        if form.is_valid():
+            saved_search = form.save(commit=False)
+            saved_search.recruiter = request.user
+            saved_search.save()
+            
+            # Automatically mark current matching candidates as "reviewed"
+            # so only NEW candidates appearing after this will show as "New Match"
+            queryset = JobSeekerProfile.objects.all()
+            
+            if saved_search.headlines:
+                queryset = queryset.filter(headline__icontains=saved_search.headlines, show_headline=True)
+            if saved_search.skills:
+                queryset = queryset.filter(skills__icontains=saved_search.skills, show_skills=True)
+            if saved_search.education_institutions:
+                queryset = queryset.filter(education__institution__icontains=saved_search.education_institutions, show_education=True)
+            if saved_search.education_degrees:
+                queryset = queryset.filter(education__degree__icontains=saved_search.education_degrees, show_education=True)
+            if saved_search.education_fields_of_study:
+                queryset = queryset.filter(education__field_of_study__icontains=saved_search.education_fields_of_study, show_education=True)
+            if saved_search.work_companies:
+                queryset = queryset.filter(work_experience__company__icontains=saved_search.work_companies, show_work_experience=True)
+            if saved_search.work_positions:
+                queryset = queryset.filter(work_experience__position__icontains=saved_search.work_positions, show_work_experience=True)
+            if saved_search.link_titles:
+                queryset = queryset.filter(links__title__icontains=saved_search.link_titles, show_links=True)
+            if saved_search.link_urls:
+                queryset = queryset.filter(links__url__icontains=saved_search.link_urls, show_links=True)
+            if saved_search.locations:
+                queryset = queryset.filter(headline__icontains=saved_search.locations, show_location=True)
+            if saved_search.projects:
+                queryset = queryset.filter(headline__icontains=saved_search.projects, show_headline=True)
+            
+            initial_matches = queryset.distinct()
+            
+            # Create SearchMatch records for all current matches (mark as already reviewed)
+            search_matches = [
+                SearchMatch(saved_search=saved_search, candidate=candidate)
+                for candidate in initial_matches
+            ]
+            if search_matches:
+                SearchMatch.objects.bulk_create(search_matches, ignore_conflicts=True)
+            
+            messages.success(request, f'Search "{saved_search.name}" saved successfully! {initial_matches.count()} current candidates marked as reviewed.')
+            return redirect('saved_searches_list')
+    else:
+        # Pre-populate form with query parameters from candidate search
+        initial_data = {
+            'headlines': request.GET.get('headlines', ''),
+            'skills': request.GET.get('skills', ''),
+            'education_institutions': request.GET.get('education_institutions', ''),
+            'education_degrees': request.GET.get('education_degrees', ''),
+            'education_fields_of_study': request.GET.get('education_fields_of_study', ''),
+            'work_companies': request.GET.get('work_companies', ''),
+            'work_positions': request.GET.get('work_positions', ''),
+            'link_titles': request.GET.get('link_titles', ''),
+            'link_urls': request.GET.get('link_urls', ''),
+            'locations': request.GET.get('locations', ''),
+            'projects': request.GET.get('projects', ''),
+        }
+        form = SavedSearchForm(initial=initial_data)
+    return render(request, 'recruiter/saved_search_form.html', {'form': form})
+
+
+@login_required
+@recruiter_required
+def saved_search_delete(request, pk):
+    """Delete a saved search."""
+    saved_search = get_object_or_404(SavedSearch, pk=pk, recruiter=request.user)
+    if request.method == 'POST':
+        name = saved_search.name
+        saved_search.delete()
+        messages.success(request, f'Search "{name}" deleted successfully!')
+        return redirect('saved_searches_list')
+    return render(request, 'recruiter/saved_search_confirm_delete.html', {'saved_search': saved_search})
+
+
+@login_required
+@recruiter_required
+def saved_search_results(request, pk):
+    """View results of a saved search."""
+    saved_search = get_object_or_404(SavedSearch, pk=pk, recruiter=request.user)
+    
+    # Build queryset based on saved search criteria
+    queryset = JobSeekerProfile.objects.all()
+    
+    if saved_search.headlines:
+        queryset = queryset.filter(headline__icontains=saved_search.headlines, show_headline=True)
+    if saved_search.skills:
+        queryset = queryset.filter(skills__icontains=saved_search.skills, show_skills=True)
+    if saved_search.education_institutions:
+        queryset = queryset.filter(education__institution__icontains=saved_search.education_institutions, show_education=True)
+    if saved_search.education_degrees:
+        queryset = queryset.filter(education__degree__icontains=saved_search.education_degrees, show_education=True)
+    if saved_search.education_fields_of_study:
+        queryset = queryset.filter(education__field_of_study__icontains=saved_search.education_fields_of_study, show_education=True)
+    if saved_search.work_companies:
+        queryset = queryset.filter(work_experience__company__icontains=saved_search.work_companies, show_work_experience=True)
+    if saved_search.work_positions:
+        queryset = queryset.filter(work_experience__position__icontains=saved_search.work_positions, show_work_experience=True)
+    if saved_search.link_titles:
+        queryset = queryset.filter(links__title__icontains=saved_search.link_titles, show_links=True)
+    if saved_search.link_urls:
+        queryset = queryset.filter(links__url__icontains=saved_search.link_urls, show_links=True)
+    if saved_search.locations:
+        queryset = queryset.filter(headline__icontains=saved_search.locations, show_location=True)
+    if saved_search.projects:
+        queryset = queryset.filter(headline__icontains=saved_search.projects, show_headline=True)
+    
+    results = queryset.distinct()
+    
+    # Get already reviewed candidates for this search
+    reviewed_ids = SearchMatch.objects.filter(saved_search=saved_search).values_list('candidate_id', flat=True)
+    
+    # Don't automatically mark candidates as reviewed - they show as "New Match"
+    # Don't automatically mark notifications as read either - let user control this
+    
+    return render(request, 'recruiter/saved_search_results.html', {
+        'saved_search': saved_search,
+        'results': results,
+        'reviewed_ids': list(reviewed_ids)
+    })
+
+
+@login_required
+@recruiter_required
+@require_POST
+def mark_candidates_reviewed(request, pk):
+    """Mark all current candidates in a saved search as reviewed."""
+    saved_search = get_object_or_404(SavedSearch, pk=pk, recruiter=request.user)
+    
+    # Build queryset based on saved search criteria (same as saved_search_results)
+    queryset = JobSeekerProfile.objects.all()
+    
+    if saved_search.headlines:
+        queryset = queryset.filter(headline__icontains=saved_search.headlines, show_headline=True)
+    if saved_search.skills:
+        queryset = queryset.filter(skills__icontains=saved_search.skills, show_skills=True)
+    if saved_search.education_institutions:
+        queryset = queryset.filter(education__institution__icontains=saved_search.education_institutions, show_education=True)
+    if saved_search.education_degrees:
+        queryset = queryset.filter(education__degree__icontains=saved_search.education_degrees, show_education=True)
+    if saved_search.education_fields_of_study:
+        queryset = queryset.filter(education__field_of_study__icontains=saved_search.education_fields_of_study, show_education=True)
+    if saved_search.work_companies:
+        queryset = queryset.filter(work_experience__company__icontains=saved_search.work_companies, show_work_experience=True)
+    if saved_search.work_positions:
+        queryset = queryset.filter(work_experience__position__icontains=saved_search.work_positions, show_work_experience=True)
+    if saved_search.link_titles:
+        queryset = queryset.filter(links__title__icontains=saved_search.link_titles, show_links=True)
+    if saved_search.link_urls:
+        queryset = queryset.filter(links__url__icontains=saved_search.link_urls, show_links=True)
+    if saved_search.locations:
+        queryset = queryset.filter(headline__icontains=saved_search.locations, show_location=True)
+    if saved_search.projects:
+        queryset = queryset.filter(headline__icontains=saved_search.projects, show_headline=True)
+    
+    results = queryset.distinct()
+    
+    # Get already reviewed candidates
+    reviewed_ids = SearchMatch.objects.filter(saved_search=saved_search).values_list('candidate_id', flat=True)
+    
+    # Mark all current results as reviewed
+    new_matches = [
+        SearchMatch(saved_search=saved_search, candidate=candidate)
+        for candidate in results if candidate.id not in reviewed_ids
+    ]
+    
+    if new_matches:
+        SearchMatch.objects.bulk_create(new_matches, ignore_conflicts=True)
+        marked_count = len(new_matches)
+    else:
+        marked_count = 0
+    
+    # Also mark related notifications as read
+    SavedSearchNotification.objects.filter(
+        saved_search=saved_search,
+        recruiter=request.user,
+        is_read=False
+    ).update(is_read=True)
+    
+    return JsonResponse({
+        'success': True,
+        'marked_count': marked_count,
+        'message': f'{marked_count} candidate(s) marked as reviewed'
+    })
 
 @login_required
 @recruiter_required

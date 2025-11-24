@@ -1,0 +1,70 @@
+{% extends "accounts/base.html" %}
+{% block title %}Save Search{% endblock %}
+{% block content %}
+<h2>Save Search</h2>
+<form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+        <label for="id_name">Search Name *</label>
+        {{ form.name }}
+        {% if form.name.errors %}
+            <div class="error">{{ form.name.errors }}</div>
+        {% endif %}
+    </div>
+
+    <h3>Basic Info</h3>
+    <div class="form-group">
+        <label for="id_headlines">Headlines</label>
+        {{ form.headlines }}
+    </div>
+    <div class="form-group">
+        <label for="id_skills">Skills</label>
+        {{ form.skills }}
+    </div>
+    <div class="form-group">
+        <label for="id_locations">Locations</label>
+        {{ form.locations }}
+    </div>
+    <div class="form-group">
+        <label for="id_projects">Projects (keywords)</label>
+        {{ form.projects }}
+    </div>
+
+    <h3>Education</h3>
+    <div class="form-group">
+        <label for="id_education_institutions">Education Institutions</label>
+        {{ form.education_institutions }}
+    </div>
+    <div class="form-group">
+        <label for="id_education_degrees">Degrees</label>
+        {{ form.education_degrees }}
+    </div>
+    <div class="form-group">
+        <label for="id_education_fields_of_study">Fields of Study</label>
+        {{ form.education_fields_of_study }}
+    </div>
+
+    <h3>Work Experience</h3>
+    <div class="form-group">
+        <label for="id_work_companies">Companies</label>
+        {{ form.work_companies }}
+    </div>
+    <div class="form-group">
+        <label for="id_work_positions">Positions</label>
+        {{ form.work_positions }}
+    </div>
+
+    <h3>Links</h3>
+    <div class="form-group">
+        <label for="id_link_titles">Link Titles</label>
+        {{ form.link_titles }}
+    </div>
+    <div class="form-group">
+        <label for="id_link_urls">Link URLs</label>
+        {{ form.link_urls }}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Search</button>
+    <a href="{% url 'saved_searches_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
