@@ -18,6 +18,17 @@ def dashboard(request):
     if not request.user.is_recruiter():
         return redirect('seeker_dashboard')
     
+    # Automatically check for new matches when dashboard is loaded
+    # This runs the saved search check to create/update notifications
+    try:
+        from django.core.management import call_command
+        call_command('check_saved_searches')
+    except Exception as e:
+        # Don't break the dashboard if check fails
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.warning(f"Failed to check saved searches on dashboard load: {e}")
+    
     # Get unread notifications for this recruiter
     unread_notifications = SavedSearchNotification.objects.filter(
         recruiter=request.user,

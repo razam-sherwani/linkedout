@@ -68,14 +68,8 @@ class Command(BaseCommand):
                 new_match_count = new_matches.count()
                 self.stdout.write(f"  Found {new_match_count} new matches")
                 
-                # Create SearchMatch records for new matches
-                search_matches = []
-                for candidate in new_matches:
-                    search_matches.append(SearchMatch(
-                        saved_search=search,
-                        candidate=candidate
-                    ))
-                SearchMatch.objects.bulk_create(search_matches)
+                # DON'T create SearchMatch records yet - only create them when recruiter actually reviews the candidates
+                # This way, the dashboard can show the actual count of unreviewed candidates
                 
                 # Check if there's an existing unread notification for this search
                 recruiter = search.recruiter
