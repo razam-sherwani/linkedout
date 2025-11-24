@@ -2,6 +2,8 @@ from django.test import TestCase, Client
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from .models import JobSeekerProfile, Education, WorkExperience, ProfileLink
+import json
+from decimal import Decimal
 
 User = get_user_model()
 
@@ -281,3 +283,132 @@ class JobSeekerProfileModelTestCase(TestCase):
         profile.save()
         
         self.assertTrue(profile.has_location())
+
+
+class CommuteRadiusUpdateTestCase(TestCase):
+    def setUp(self):
+        """Set up test data"""
+        self.seeker_user = User.objects.create_user(
+            username='testseeker',
+            email='seeker@test.com',
+            password='testpass123',
+            user_type='JOB_SEEKER'
+        )
+        
+        self.profile = JobSeekerProfile.objects.create(
+            user=self.seeker_user,
+            headline='Test Engineer',
+            commute_radius=Decimal('25.00')
+        )
+        
+        self.client = Client()
+    
+    def test_update_commute_radius_success(self):
+        """Test successfully updating commute radius"""
+        self.client.login(username='testseeker', password='testpass123')
+        
+        response = self.client.post(
+            reverse('seeker_update_radius'),
+            data=json.dumps({'commute_radius': 15.5}),
+            content_type='application/json'
+        )
+        
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data['success'])
+        self.assertEqual(data['commute_radius'], 15.5)
+        
+        # Verify database was updated
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.commute_radius, Decimal('15.5'))
+    
+    def test_update_commute_radius_invalid_range_low(self):
+        """Test updating with radius below minimum"""
+        self.client.login(username='testseeker', password='testpass123')
+        
+        response = self.client.post(
+            reverse('seeker_update_radius'),
+            data=json.dumps({'commute_radius': 0.5}),
+            content_type='application/json'
+        )
+        
+        self.assertEqual(response.status_code, 400)
+        data = response.json()
+        self.assertFalse(data['success'])
+        self.assertIn('between 1 and 200', data['error'])
+    
+    def test_update_commute_radius_invalid_range_high(self):
+        """Test updating with radius above maximum"""
+        self.client.login(username='testseeker', password='testpass123')
+        
+        response = self.client.post(
+            reverse('seeker_update_radius'),
+            data=json.dumps({'commute_radius': 250}),
+            content_type='application/json'
+        )
+        
+        self.assertEqual(response.status_code, 400)
+        data = response.json()
+        self.assertFalse(data['success'])
+        self.assertIn('between 1 and 200', data['error'])
+    
+    def test_update_commute_radius_missing_value(self):
+        """Test updating without providing commute_radius"""
+        self.client.login(username='testseeker', password='testpass123')
+        
+        response = self.client.post(
+            reverse('seeker_update_radius'),
+            data=json.dumps({}),
+            content_type='application/json'
+        )
+        
+        self.assertEqual(response.status_code, 400)
+        data = response.json()
+        self.assertFalse(data['success'])
+        self.assertIn('Missing commute_radius', data['error'])
+    
+    def test_update_commute_radius_invalid_type(self):
+        """Test updating with invalid data type"""
+        self.client.login(username='testseeker', password='testpass123')
+        
+        response = self.client.post(
+            reverse('seeker_update_radius'),
+            data=json.dumps({'commute_radius': 'invalid'}),
+            content_type='application/json'
+        )
+        
+        self.assertEqual(response.status_code, 400)
+        data = response.json()
+        self.assertFalse(data['success'])
+        self.assertIn('Invalid input', data['error'])
+    
+    def test_update_commute_radius_requires_login(self):
+        """Test that endpoint requires authentication"""
+        response = self.client.post(
+            reverse('seeker_update_radius'),
+            data=json.dumps({'commute_radius': 15}),
+            content_type='application/json'
+        )
+        
+        # Should redirect to login (302) or return 401/403
+        self.assertIn(response.status_code, [302, 401, 403])
+    
+    def test_update_commute_radius_requires_seeker(self):
+        """Test that endpoint requires job seeker role"""
+        recruiter = User.objects.create_user(
+            username='recruiter',
+            email='recruiter@test.com',
+            password='testpass123',
+            user_type='RECRUITER'
+        )
+        
+        self.client.login(username='recruiter', password='testpass123')
+        
+        response = self.client.post(
+            reverse('seeker_update_radius'),
+            data=json.dumps({'commute_radius': 15}),
+            content_type='application/json'
+        )
+        
+        # Should be redirected or forbidden
+        self.assertIn(response.status_code, [302, 403])

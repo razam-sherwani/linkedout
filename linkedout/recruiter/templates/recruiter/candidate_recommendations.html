@@ -1,0 +1,124 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Candidate Recommendations - {{ job.title }} - LinkedOut{% endblock %}
+
+{% block content %}
+<style>
+    .candidate-card {
+        border: 1px solid #ddd;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        background: white;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .match-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 16px;
+    }
+    
+    .candidate-name {
+        color: #007bff;
+        font-size: 1.3em;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .skill-tag {
+        display: inline-block;
+        background: #e9ecef;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        margin-right: 5px;
+        margin-bottom: 5px;
+    }
+</style>
+
+<div style="max-width: 1000px; margin: 0 auto; padding: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div>
+            <h2>Recommended Candidates</h2>
+            <p style="color: #666; margin: 5px 0;">For: <strong>{{ job.title }}</strong></p>
+        </div>
+        <a href="{% url 'my_jobs' %}" class="btn btn-secondary">Back to My Jobs</a>
+    </div>
+    
+    {% if recommendations %}
+        <p style="color: #666; margin-bottom: 20px;">
+            Found {{ recommendations|length }} candidates that match your job requirements
+        </p>
+        
+        {% for item in recommendations %}
+        <div class="candidate-card">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div style="flex: 1;">
+                    <h3 style="margin: 0 0 5px 0;">
+                        {{ item.candidate.user.get_full_name|default:item.candidate.user.username }}
+                    </h3>
+                    
+                    {% if item.candidate.headline %}
+                        <p style="color: #666; margin: 5px 0;">{{ item.candidate.headline }}</p>
+                    {% endif %}
+                    
+                    {% if item.candidate.skills %}
+                        <div style="margin: 10px 0;">
+                            <strong>Skills:</strong> {{ item.candidate.skills }}
+                        </div>
+                    {% endif %}
+                    
+                    {% if item.candidate.education.all %}
+                        <div style="margin: 10px 0;">
+                            <strong>Education:</strong>
+                            {% for edu in item.candidate.education.all %}
+                                <div style="margin: 5px 0;">
+                                    • {{ edu.degree }} in {{ edu.field_of_study|default:"" }} - {{ edu.institution }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    {% if item.candidate.work_experience.all %}
+                        <div style="margin: 10px 0;">
+                            <strong>Experience:</strong>
+                            {% for exp in item.candidate.work_experience.all|slice:":2" %}
+                                <div style="margin: 5px 0;">
+                                    • {{ exp.position }} at {{ exp.company }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div style="text-align: right; margin-left: 20px;">
+                    <div style="font-size: 24px; font-weight: bold; color: #007bff; margin-bottom: 5px;">
+                        {{ item.score|floatformat:0 }}%
+                    </div>
+                    <p style="color: #666; font-size: 12px; margin: 5px 0;">
+                        {{ item.skill_matches }} skill match{{ item.skill_matches|pluralize:"es" }}
+                    </p>
+                    
+                    <div style="margin-top: 15px;">
+                        <a href="{% url 'contact_candidate' item.candidate.id %}" class="btn btn-primary btn-sm">
+                            Contact Candidate
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+    {% else %}
+        <div style="text-align: center; padding: 60px 20px; background: #f8f9fa; border-radius: 8px;">
+            <h3 style="color: #666;">No Matching Candidates Found</h3>
+            <p style="color: #999;">Try updating your job description with more specific skills and requirements.</p>
+            <a href="{% url 'job_edit' job.id %}" class="btn btn-primary">Edit Job Posting</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

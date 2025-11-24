@@ -14,5 +14,7 @@ urlpatterns = [
     path('my-applications/', views.seeker_applications, name='seeker_applications'),
     path('jobs/map/', views.jobs_map, name='seeker_jobs_map'),
     path('jobs/json/', views.jobs_json, name='seeker_jobs_json'),
+    path('profile/json/', views.profile_json, name='seeker_profile_json'),
+    path('profile/update-radius/', views.update_commute_radius, name='seeker_update_radius'),
     path('recommendations/', views.job_recommendations, name='job_recommendations'),
 ]
